@@ -18,7 +18,7 @@ overrides:
   # GHSA-9jrq-w75r-8gcw. vitest takes vite as an auto-installed peer, which
   # `pnpm update` leaves alone, so the fix needs an override. Dev-only, same
   # reasoning as postcss. Capped below 9 to stay inside vitest's declared ^8.
-  vite: '>=8.1.6 <9'
+  vite: '>=8.3.7 <9'
 # Nothing in this repo sets `minimumReleaseAge`, but a contributor's global pnpm
 # config can, and this list is what lets a fresh `pnpm install --frozen-lockfile`
 # resolve the exact versions the lockfile already pins. Refresh it to the
