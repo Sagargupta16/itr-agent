@@ -145,7 +145,10 @@ jobs:
       # cannot see it; fail on any auto-correction here instead.
       - name: Publish dry run makes no manifest corrections
         run: |
-          out=$(npm publish --dry-run --ignore-scripts 2>&1)
+          # npm refuses a version that is already published, even in a dry run, and main usually holds one.
+          out=$(npm publish --dry-run --ignore-scripts 2>&1) || {
+            echo "$out" | grep -q "cannot publish over the previously published versions" || { echo "$out" >&2; exit 1; }
+          }
           if echo "$out" | grep -q "auto-corrected"; then
             echo "$out" | grep -A5 "auto-corrected" >&2
             exit 1
