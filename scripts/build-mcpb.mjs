@@ -50,6 +50,11 @@ await build({
   target: "node22",
   platform: "node",
   noExternal: [/.*/],
+  // The .xlsx reader pulls in CommonJS packages that call require("fs"), which
+  // an ES module does not have.
+  banner: {
+    js: 'import { createRequire as bundleRequire } from "node:module"; const require = bundleRequire(import.meta.url);',
+  },
   clean: true,
   dts: false,
   silent: true,
@@ -113,7 +118,7 @@ const manifest = {
   version: pkg.version,
   description: pkg.description,
   long_description:
-    "Claude interviews you one question at a time, picks your ITR form, computes FY 2025-26 tax with deterministic code over a versioned rule pack, parses Form 26AS and AIS, and reconciles them before you file. Runs entirely on your machine over stdio: no network calls, no accounts, no telemetry. It never files anything; you submit the return on incometax.gov.in. Not tax advice.",
+    "Claude interviews you one question at a time, picks your ITR form, computes FY 2025-26 tax with deterministic code over a versioned rule pack, reads Form 16, Form 26AS, AIS, the portal's pre-filled data and broker reports, reconciles them, and checks the portal's own draft before you submit it. Runs entirely on your machine over stdio: no network calls, no accounts, no telemetry. It never files anything; you submit the return on incometax.gov.in. Not tax advice.",
   author: { name: "Sagar Gupta", url: "https://github.com/Sagargupta16" },
   repository: { type: "git", url: repo },
   homepage: repo,
@@ -160,5 +165,5 @@ mcpb("pack", stage, bundlePath);
 rmSync(stage, { recursive: true, force: true });
 
 console.log(
-  `built ${bundlePath} (${tools.length} tools, ${promptEntries.length} prompt; bundled server computes 1,09,200 on 15L)`,
+  `built ${bundlePath} (${tools.length} tools, ${promptEntries.length} prompts; bundled server computes 1,09,200 on 15L)`,
 );

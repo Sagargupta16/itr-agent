@@ -389,6 +389,9 @@ export function filingChecklist(
   pack: RulePack,
 ): FilingChecklist {
   const steps: FilingStep[] = [];
+  // parse_form16, classify_capital_gains, filing_pack and check_return follow
+  // the AY 2026-27 documents and forms only.
+  const formTools = pack.ay === "2026-27";
   let n = 0;
   const add = (phase: FilingStep["phase"], action: string, detail: string) => {
     n += 1;
@@ -398,7 +401,7 @@ export function filingChecklist(
   add(
     "gather",
     `Collect ${pack.statute.forms.salaryCertificate}`,
-    "From every employer of the FY. Part A (TDS) and Part B (salary breakup, exemptions).",
+    `From every employer of the FY. Part A (TDS) and Part B (salary breakup, exemptions).${formTools ? " parse_form16 reads the PDF." : ""}`,
   );
   add(
     "gather",
@@ -414,7 +417,7 @@ export function filingChecklist(
     add(
       "gather",
       "Export broker capital-gains statements",
-      "Stocks/MF capital-gains reports for Schedule CG (and Schedule FA inputs for foreign RSUs/ESPP with Rule 115 TT rates).",
+      `Stocks/MF capital-gains reports for Schedule CG, and purchase, peak, 31 December and sale values with SBI TT buying rates for foreign RSUs/ESPP in Schedule FA.${formTools ? " classify_capital_gains reads the reports it supports; build_schedule_fa does the conversion." : ""}`,
     );
   }
   if (form === "ITR-3") {
@@ -451,7 +454,7 @@ export function filingChecklist(
   add(
     "portal",
     "Verify pre-filled data schedule by schedule",
-    `Check salary against ${pack.statute.forms.salaryCertificate} Part B, TDS against 26AS, interest against AIS. Correct, never assume, the pre-fill.`,
+    `Check salary against ${pack.statute.forms.salaryCertificate} Part B, TDS against 26AS, interest against AIS. Correct, never assume, the pre-fill.${formTools ? " filing_pack lists what to type and what to check, schedule by schedule." : ""}`,
   );
   if (form !== "ITR-1") {
     const alThreshold = lakh(pack.itrEligibility.scheduleALIncomeThreshold);
@@ -470,6 +473,13 @@ export function filingChecklist(
     "Match the portal's computed tax to your local numbers",
     "The portal total must equal compute_tax output within rounding. Investigate any gap before submitting; do not accept silently.",
   );
+  if (formTools) {
+    add(
+      "portal",
+      "Check the draft before submitting",
+      "On the Return Summary page press Download JSON, then run check_return on the file. Settle every finding first.",
+    );
+  }
   add(
     "portal",
     "Submit the return yourself",

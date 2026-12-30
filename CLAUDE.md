@@ -15,6 +15,7 @@ pnpm test
 pnpm validate            # replays docs/validation.md against dist/, so build first
 pnpm bundle              # build/itr-agent-<version>.mcpb
 node scripts/demo.mjs    # the README demo session against dist/
+pnpm site:build          # the website (site/) into dist-site/
 ```
 
 CI runs lint, typecheck, test, build and validate on Linux and Windows, and checks the npm tarball and the bundle.
@@ -41,6 +42,15 @@ Engine:
 - Deadlines `itr3_4_nonAudit` 2026-08-31 and `revised` 2027-03-31 look wrong and are right (Finance Act 2026). Keep `deadlineCitations` in step with `deadlines`.
 - "Today" for filing dates is Asia/Kolkata (`indiaToday`), never the machine's zone.
 - When date-based capital-gains rules land (23-Jul-2024, 1-Apr-2023, 1-Oct-2024), keep the boundaries in the rule pack.
+
+Return check and imports:
+
+- The portal's page code refuses automated browsers it has not authorized (`navigator.webdriver`), and a return can be uploaded only with a registered software id and digest. So the product checks the portal's own Download JSON and never drives the portal or writes an upload file.
+- `check_return` keeps its three results apart and says how many rules it tested. A rule goes in only with its number from the CBDT document; text that reads two ways is accepted both ways or left out.
+- `data/schemas/` is vendored as published. The AIS CSV layout has no known sample, so it is not parsed.
+- A fund ISIN (`INF...`) does not say whether the fund is equity-oriented, so `classify_capital_gains` asks. The rate dates in Schedule FA come from secondary sources, and the output says so.
+- Bundling (`build-mcpb.mjs`) can break what the npm build does not: run the unpacked `.mcpb` on a PDF and an .xlsx after a dependency change.
+- `site/` may import only engine modules that take types from `rulepack.ts`; `rulepack.ts` itself reads the disk.
 
 Tax year 2026-27:
 

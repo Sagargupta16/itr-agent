@@ -19,11 +19,14 @@ async function connectedClient() {
 }
 
 describe("itr-agent server", () => {
-  it("lists all sixteen tools", async () => {
+  it("lists all twenty-two tools", async () => {
     const client = await connectedClient();
     const { tools } = await client.listTools();
     const names = tools.map((t) => t.name).sort();
     expect(names).toEqual([
+      "build_schedule_fa",
+      "check_return",
+      "classify_capital_gains",
       "compare_regimes",
       "compute_house_property",
       "compute_hra",
@@ -32,10 +35,13 @@ describe("itr-agent server", () => {
       "compute_presumptive_income",
       "compute_tax",
       "filing_checklist",
+      "filing_pack",
       "list_deductions",
       "list_tax_years",
       "parse_ais",
+      "parse_form16",
       "parse_form26as",
+      "parse_prefill",
       "recommend_itr_form",
       "reconcile_documents",
       "schedule_advance_tax",
@@ -1182,5 +1188,239 @@ describe("engine-backed tools: house property, presumptive, losses, what I owe, 
     };
     expect(sc.s234B.interest).toBe(0);
     expect(sc.s234C.totalInterest).toBe(0);
+  });
+});
+
+describe("capital gains and Schedule FA tools", () => {
+  const errorOf = async (name: string, args: Record<string, unknown>) => {
+    const client = await connectedClient();
+    const result = await client.callTool({ name, arguments: args });
+    expect(result.isError).toBe(true);
+    return (result.content as { text: string }[])[0]?.text ?? "";
+  };
+
+  it("open only their own file types and name the supported reports", async () => {
+    expect(
+      await errorOf("parse_form16", { path: "C:/x/form16.txt" }),
+    ).toContain("opens only .pdf");
+    const broker = await errorOf("classify_capital_gains", {
+      reportPaths: ["C:/x/report.csv"],
+    });
+    expect(broker).toContain("opens only .xlsx");
+    expect(broker).toContain("Groww");
+    expect(
+      await errorOf("build_schedule_fa", { brokerReportPath: "C:/x/.env" }),
+    ).toContain("refusing to read");
+  });
+
+  it("a file that is not a workbook is an error that says what to download", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "itr-xlsx-"));
+    try {
+      const path = join(dir, "report.xlsx");
+      await writeFile(path, "not a workbook");
+      expect(
+        await errorOf("classify_capital_gains", { reportPaths: [path] }),
+      ).toContain("could not open the file as an .xlsx workbook");
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("build_schedule_fa converts at the rates given and names a missing one", async () => {
+    const holding = {
+      entityName: "Example Inc",
+      entityAddress: "1 Main Street",
+      zipCode: "94000",
+      countryName: "United States of America",
+      countryCode: "2",
+      natureOfEntity: "Listed company",
+      currency: "USD",
+      acquisitionDate: "2025-02-03",
+      quantity: 10,
+      costPerShare: 100,
+      acquiredBy: "purchase",
+      peak: { price: 150, date: "2025-08-01" },
+      closingPrice: 120,
+    };
+    const rates = [
+      { currency: "USD", date: "2025-02-03", inrPerUnit: 80 },
+      { currency: "USD", date: "2025-08-01", inrPerUnit: 82 },
+    ];
+    expect(
+      await errorOf("build_schedule_fa", { holdings: [holding], rates }),
+    ).toContain("no USD rate for 2025-12-31");
+
+    const client = await connectedClient();
+    const result = await client.callTool({
+      name: "build_schedule_fa",
+      arguments: {
+        holdings: [holding],
+        rates: [
+          ...rates,
+          { currency: "USD", date: "2025-12-31", inrPerUnit: 85 },
+        ],
+      },
+    });
+    expect(result.isError).toBeFalsy();
+    expect(result.structuredContent).toMatchObject({
+      calendarYear: 2025,
+      scheduleFA: {
+        DtlsForeignEquityDebtInterest: [
+          {
+            InitialValOfInvstmnt: 80000,
+            PeakBalanceDuringPeriod: 123000,
+            ClosingBalance: 102000,
+          },
+        ],
+      },
+    });
+  });
+
+  it("build_schedule_fa with nothing to report is an error", async () => {
+    expect(await errorOf("build_schedule_fa", {})).toContain(
+      "nothing to report",
+    );
+  });
+});
+
+describe("the portal's files: pre-filled data, filing pack and return check", () => {
+  const PAN = "AAAPZ1234C";
+  const call = async (name: string, args: Record<string, unknown>) => {
+    const client = await connectedClient();
+    const result = await client.callTool({ name, arguments: args });
+    return {
+      isError: result.isError === true,
+      text: (result.content as { text: string }[])[0]?.text ?? "",
+      structured: result.structuredContent as Record<string, unknown>,
+    };
+  };
+  const withFile = async <T>(
+    content: unknown,
+    run: (path: string) => Promise<T>,
+  ): Promise<T> => {
+    const dir = await mkdtemp(join(tmpdir(), "itr-portal-"));
+    try {
+      const path = join(dir, "download.json");
+      await writeFile(path, JSON.stringify(content));
+      return await run(path);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  };
+  // The smallest ITR-1 draft with one planted mistake: the rows of other
+  // income add up to 25,000 and the total says 15,000.
+  const draft = {
+    ITR: {
+      ITR1: {
+        Form_ITR1: { FormName: "ITR-1", AssessmentYear: "2026" },
+        PersonalInfo: { PAN },
+        FilingStatus: { OptOutNewTaxRegime: "N" },
+        ITR1_IncomeDeductions: {
+          OthersInc: {
+            OthersIncDtlsOthSrc: [
+              { OthSrcNatureDesc: "SAV", OthSrcOthAmount: 10000 },
+              { OthSrcNatureDesc: "IFD", OthSrcOthAmount: 15000 },
+            ],
+          },
+          IncomeOthSrc: 15000,
+        },
+      },
+    },
+  };
+
+  it("check_return reports the planted mistake and the missing fields", async () => {
+    const result = await withFile(draft, (path) =>
+      call("check_return", { path }),
+    );
+    expect(result.isError).toBe(false);
+    expect(result.structured).toMatchObject({
+      form: "ITR-1",
+      schema: { valid: false },
+    });
+    const { findings } = result.structured.rules as {
+      findings: { rules: number[] }[];
+    };
+    expect(findings).toContainEqual(
+      expect.objectContaining({
+        rules: [52],
+        inReturn: 15000,
+        expected: 25000,
+      }),
+    );
+    expect(result.text).not.toContain(PAN);
+  });
+
+  it("check_return and parse_prefill each send the other's file to it", async () => {
+    const prefill = {
+      personalInfo: { pan: PAN },
+      filingStatus: {},
+      insights: { intrstFrmSavingBank: 1200 },
+    };
+    await withFile(prefill, async (path) => {
+      expect((await call("check_return", { path })).text).toContain("prefill");
+      const parsed = await call("parse_prefill", { path });
+      expect(parsed.isError).toBe(false);
+      expect(parsed.text).not.toContain(PAN);
+    });
+    const refused = await withFile(draft, (path) =>
+      call("parse_prefill", { path }),
+    );
+    expect(refused.isError).toBe(true);
+    expect(refused.text).toContain("check_return");
+  });
+
+  it("no tool opens a network path", async () => {
+    for (const path of [
+      "\\\\host\\share\\return.json",
+      "//host/share/return.json",
+    ]) {
+      const result = await call("check_return", { path });
+      expect(result.isError).toBe(true);
+      expect(result.text).toContain("network paths are not opened");
+    }
+  });
+
+  it("both open only .json", async () => {
+    for (const name of ["check_return", "parse_prefill"]) {
+      const result = await call(name, { path: "C:/x/return.xml" });
+      expect(result.isError).toBe(true);
+      expect(result.text).toContain("opens only .json");
+    }
+  });
+
+  it("filing_pack lays out figures and carries what it leaves out", async () => {
+    const taxInput = { regime: "new", salaryIncome: 1500000 };
+    const { structured: breakdown } = await call("compute_tax", taxInput);
+    const result = await call("filing_pack", {
+      form: "ITR-1",
+      regime: "new",
+      breakdown,
+      employers: [{ name: "Example Employer", salary17_1: 1500000 }],
+    });
+    expect(result.isError).toBe(false);
+    expect(result.structured.warnings).toEqual([]);
+    expect(result.structured.notCovered).not.toEqual([]);
+    expect(result.structured.entries).toContainEqual(
+      expect.objectContaining({
+        path: "ITR.ITR1.ITR1_IncomeDeductions.TotalIncome",
+        value: 1425000,
+      }),
+    );
+  });
+
+  it("portal_guide leaves every action on the portal to the user", async () => {
+    const client = await connectedClient();
+    const { prompts } = await client.listPrompts();
+    expect(prompts.map((p) => p.name).sort()).toEqual([
+      "file_my_itr",
+      "portal_guide",
+    ]);
+    const prompt = await client.getPrompt({ name: "portal_guide" });
+    const content = prompt.messages[0]?.content;
+    const text = content?.type === "text" ? content.text : "";
+    expect(text).toContain(
+      "You do not type, click, upload, pay, submit or e-verify",
+    );
+    expect(text).toContain("never hide automation");
   });
 });

@@ -1,7 +1,7 @@
 {
   "fy": "2025-26",
   "ay": "2026-27",
-  "rulePackVersion": "1.6.0",
+  "rulePackVersion": "1.7.0",
   "sources": [
     "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
     "CBDT Notification 45/2026 (30-Mar-2026): AY 2026-27 ITR forms; ITR-1/ITR-4 admit up to two house properties",
@@ -20,7 +20,10 @@
     "Income-tax Act s.44AE(2): Rs 1,000 per ton of gross vehicle weight per month for a heavy goods vehicle, Rs 7,500 per month for any other goods carriage",
     "Income-tax Act ss.70, 71, 71B, 72, 73, 74 and 80: set-off order between heads, carry forward of house-property loss (8 years), business loss (8), speculative loss (4) and capital loss (8), and the s.80 condition that only a return filed by the s.139(1) due date carries a loss forward (s.71B excepted)",
     "Income-tax Act s.234F (late fee Rs 5,000, or Rs 1,000 where total income does not exceed Rs 5 lakh) and s.234-I as inserted by Finance Act 2026 s.16 with effect from 1 March 2026 (revised return beyond nine months: Rs 1,000 where total income does not exceed Rs 5 lakh, Rs 5,000 otherwise)",
-    "Income-tax Act s.44AD(1) and s.44ADA(1) provisos (higher ceiling where cash receipts do not exceed 5% of the total) and s.44AE Explanation (a heavy goods vehicle is one whose gross vehicle weight exceeds 12,000 kg)"
+    "Income-tax Act s.44AD(1) and s.44ADA(1) provisos (higher ceiling where cash receipts do not exceed 5% of the total) and s.44AE Explanation (a heavy goods vehicle is one whose gross vehicle weight exceeds 12,000 kg)",
+    "Finance (No.2) Act 2024, from the Finance Bill and its Memorandum (indiabudget.gov.in, budget2024-25/doc/Finance_Bill.pdf and memo.pdf, read 2026-12-30): s.2(42A) (12 months for listed securities, 24 months for every other asset), s.112 (12.5% on long-term gains without indexation), s.50AA (units of a specified mutual fund acquired on or after 1 April 2023 are short term; from AY 2026-27 such a fund is one that invests more than 65% in debt and money market instruments, or 65% or more in units of one)",
+    "Income-tax Act s.55(2)(ac) (cost of a s.112A asset acquired on or before 31 January 2018), as worked in Schedule 112A of the AY 2026-27 ITR-2 and CBDT's ITR-2 validation rules",
+    "CBDT ITR-2 Validation Rules for AY 2026-27, rule 37: professional tax u/s 16(iii) is allowed up to Rs 5,000"
   ],
   "statute": {
     "act": "Income-tax Act, 1961",
@@ -150,6 +153,7 @@
       "24b_selfOccupied": 200000,
       "housePropertyLossSetOff": 200000
     },
+    "professionalTaxMax": 5000,
     "employerNps80CCD2": {
       "pctOfSalaryPrivate": 0.1,
       "pctOfSalaryGovernment": 0.14
@@ -162,6 +166,15 @@
     "basicExemptionSetOff": {
       "against111A": true,
       "against112A": true
+    },
+    "securities": {
+      "holdingMonths": {
+        "listedOrEquityOriented": 12,
+        "other": 24
+      },
+      "grandfatheredUpTo": "2018-01-31",
+      "specifiedFundsFrom": "2023-04-01",
+      "ltcg112": 0.125
     }
   },
   "surcharge": {

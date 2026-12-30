@@ -80,6 +80,24 @@ export interface ReconcileConfig {
   toleranceRupees: { pass: number; warn: number; high: number };
 }
 
+/** Dates, holding periods and the s.112 rate that sort a sale of securities
+ * into its Schedule CG item. */
+export interface SecuritiesRules {
+  /** s.2(42A): long term when held for MORE than this many months. */
+  holdingMonths: {
+    /** Securities listed in India and units of an equity-oriented fund. */
+    listedOrEquityOriented: number;
+    /** Unlisted and foreign shares, unlisted units of other funds. */
+    other: number;
+  };
+  /** s.55(2)(ac): cost step-up for assets acquired on or before this date. */
+  grandfatheredUpTo: string;
+  /** s.50AA: specified mutual fund units acquired on or after this date. */
+  specifiedFundsFrom: string;
+  /** Rate on long-term gains under s.112. */
+  ltcg112: number;
+}
+
 /** The statute a pack encodes. The engine's notes cite Income-tax Act 1961
  * section numbers; a pack under the Income-tax Act 2025 (tax year 2026-27 on)
  * maps those labels to its own, names the renumbered forms, and carries a note
@@ -131,6 +149,8 @@ export interface RulePack {
      * `24b_selfOccupied` (s.24(b) second proviso) and `housePropertyLossSetOff`
      * (s.71(3A)). validatePack requires both. */
     deductionCaps: Record<string, number>;
+    /** Most the return accepts as professional tax u/s 16(iii). */
+    professionalTaxMax: number;
     employerNps80CCD2: {
       pctOfSalaryPrivate: number;
       pctOfSalaryGovernment: number;
@@ -142,6 +162,9 @@ export interface RulePack {
     ltcg112AExemption: number;
     /** s.111A / s.112A(2) provisos: unexhausted basic exemption reduces gains. */
     basicExemptionSetOff: { against111A: boolean; against112A: boolean };
+    /** Null for a year whose return forms are not out yet: the schedule layouts
+     * the capital-gains tool fills are not known for it. */
+    securities: SecuritiesRules | null;
   };
   surcharge: {
     slabs: { above: number; rate: number }[];
@@ -413,6 +436,28 @@ function validatePack(fy: string, pack: RulePack): void {
   ) {
     throw new Error(
       `rule pack fy${fy}.json predates pack 1.6.0: needs houseProperty.{standardDeductionPct, maxSelfOccupied, selfOccupiedInterestCapOlder, preConstructionInstallments}, lossCarryForward.{housePropertyYears, businessYears, speculativeYears, capitalYears}, lateFee234F.incomeThreshold, fee234I.{default, incomeUpTo5L, incomeThreshold}, statute.{act, sectionMap, note, forms} and itrEligibility.presumptive.{deemedProfit44AEHeavyPerTonPerMonth, deemedProfit44AEOtherPerVehiclePerMonth, cashShareLimit, heavyVehicleAboveGrossWeightTons}.`,
+    );
+  }
+
+  if (typeof pack.oldRegime.professionalTaxMax !== "number") {
+    throw new Error(
+      `rule pack fy${fy}.json predates pack 1.7.0: needs oldRegime.professionalTaxMax.`,
+    );
+  }
+  // Pack 1.7.0: the boundaries that classify sales of securities. The key has
+  // to be there even when null, so a pack that forgot it cannot pass as one
+  // that rules the tool out.
+  const securities = pack.capitalGains.securities;
+  if (
+    securities !== null &&
+    (typeof securities?.holdingMonths?.listedOrEquityOriented !== "number" ||
+      typeof securities.holdingMonths.other !== "number" ||
+      typeof securities.ltcg112 !== "number" ||
+      typeof securities.grandfatheredUpTo !== "string" ||
+      typeof securities.specifiedFundsFrom !== "string")
+  ) {
+    throw new Error(
+      `rule pack fy${fy}.json predates pack 1.7.0: needs capitalGains.securities.{holdingMonths.{listedOrEquityOriented, other}, grandfatheredUpTo, specifiedFundsFrom, ltcg112}, or null for a year without them.`,
     );
   }
 }
