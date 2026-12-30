@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { Form16Error, parseForm16 } from "../src/parsers/form16.js";
@@ -532,51 +531,65 @@ describe("parseForm16", () => {
   });
 });
 
-/** A one-page PDF under the standard security handler (40-bit RC4, revision 2);
- * pdf-lib cannot write an encrypted one. */
-function encryptedPdf(password: string, title: string): Uint8Array {
-  const md5 = (...parts: Buffer[]) =>
-    createHash("md5").update(Buffer.concat(parts)).digest();
-  const rc4 = (key: Buffer, data: Buffer): Buffer => {
-    const s = Array.from({ length: 256 }, (_, i) => i);
-    const swap = (a: number, b: number) => {
-      [s[a], s[b]] = [s[b] as number, s[a] as number];
-    };
-    for (let i = 0, j = 0; i < 256; i++) {
-      j = (j + (s[i] as number) + (key[i % key.length] as number)) & 255;
-      swap(i, j);
-    }
-    let i = 0;
-    let j = 0;
-    return Buffer.from(
-      data.map((byte) => {
-        i = (i + 1) & 255;
-        j = (j + (s[i] as number)) & 255;
-        swap(i, j);
-        return (
-          byte ^ (s[((s[i] as number) + (s[j] as number)) & 255] as number)
-        );
-      }),
-    );
-  };
-  const padding = Buffer.from(
-    "28bf4e5e4e758a4164004e56fffa01082e2e00b6d0683e802f0ca9fe6453697a",
-    "hex",
-  );
-  const padded = Buffer.concat([Buffer.from(password), padding]).subarray(
-    0,
-    32,
-  );
-  const id = md5(Buffer.from("synthetic"));
-  const permissions = Buffer.alloc(4);
-  permissions.writeInt32LE(-4);
-  const owner = rc4(md5(padded).subarray(0, 5), padded);
-  const key = md5(padded, owner, permissions, id).subarray(0, 5);
-  const user = rc4(key, padding);
-  const content = rc4(
-    md5(key, Buffer.from([4, 0, 0, 0, 0])).subarray(0, 10),
-    Buffer.from(`BT /F1 10 Tf 250 700 Td (${title}) Tj ET`),
-  );
+/** Synthetic one-page PDFs headed "FORM NO. 16A" under the standard security
+ * handler (40-bit RC4, revision 2), by the password that opens each: the /O and
+ * /U entries and the encrypted page content. Stored, because pdf-lib cannot
+ * write an encrypted PDF. */
+const ENCRYPTED = {
+  AAAPZ01021990: {
+    owner: "4184b4d4f22a13573333b913541707b022107e64595ca897517133ed109a4997",
+    user: "bda4b293a624832e7fb65c2ec88b0f7ff54c18ea1f072bcba885f6fe46609ff0",
+    content:
+      "269249a77d1ab681e66c39e9a59ac9b23f5091e366d2e6329f4bea1217c009a23573cad4619373824973d254",
+  },
+  aaapz01021990: {
+    owner: "8695e4d98e34babbec4a2596aadcbdbffb3c3ca2f2fc661eeaba2082b82134b3",
+    user: "ba0f68420d2ae4705f9e021278bc505281a2b50ba818471530f73a5407385931",
+    content:
+      "819818a4dd03105cea01ee8d4b96399c27bbbef532211579e725783fe5d2cb9dbb5409eb88d749b85c5d5612",
+  },
+  AAAPZ1234C01021990: {
+    owner: "74fe5fbec4c9922c56e39e50daac74cc96166bf8dc3d04ca722702266ab04782",
+    user: "f212d5ea8ef665635f68c1bf677294cded943ef4cc83decc5b93ccae0c95454f",
+    content:
+      "ea540efdf388c92f7dcaa1b4e6f0b23fa98a0e849464e682620859d50a865d314d45192b9a8ab1c5febade1b",
+  },
+  aaapz1234c01021990: {
+    owner: "9ee72069a7ea1b2f3ae69e51d9e9c0b9b23d591b18379c9db9396da95f6e7ab9",
+    user: "3e675e44900e76e8f606f5009d4bc72cf4dbad89718c424722675a7ca6450ece",
+    content:
+      "00cdc49aef1c59e83f24cbe06f0af7e16fd884d2781aa8699ec482828f55f85b928ffe69fbc405eee86d7abb",
+  },
+  "234C01021990": {
+    owner: "a541180589df9f0b887bb91958f7bf197600246d4c23d7038070d6024b7d6b32",
+    user: "4122cb692289e3ba7c918de8cbb0617364a2e308a43ffc8e2ac7205f940be30f",
+    content:
+      "01122361e6f27d94f5a123624f32299aa723da094f91ff3b8b7955f49a6c40e828708f40d5b5030438ded393",
+  },
+  AAAPZ1234C: {
+    owner: "afe223f2eae06eb00dc8cd49344dcf0a3571108eab707ece60d1cdf28c81ff03",
+    user: "39c314649b75bed3e67b056148cf97efb020be1f9b4059e09c530cdca77e417a",
+    content:
+      "7abcb0812ff4efa30798372bddf28aa00ae123fb8adde7f58db7f03077e8eb9b025197667bd03e19d5eaed3a",
+  },
+  aaapz1234c: {
+    owner: "10664e5c62cd1a02a64cd0d4b536478d7981bd8451b47ec0efe0a44312862e8e",
+    user: "2e58b19763f1082e94a90c32fb0476f582fd8e5c720e413b819f2ec2805d4341",
+    content:
+      "eeca1fde76c50e19cd90f4d6449302ac64f5ec2ee375b377304a0756d56e184355b2be94e069f114f0bd84ec",
+  },
+  "employer-choice": {
+    owner: "f117a849c6ee3cb3444d7104483c26047b77c018c72aad97a3961e969eaa52df",
+    user: "804aafc7ab959ac3a8d69057f187c5a928de891ec15d5518ce46ca483f64e65c",
+    content:
+      "6c0ff7dc0adb7170bafdf7a02eede7766bf2d9a95564c001dfdc7ec743e74d3bb28ec9c2a65612ecd8dff71f",
+  },
+};
+
+function encryptedPdf(password: keyof typeof ENCRYPTED): Uint8Array {
+  const { owner, user, content: encrypted } = ENCRYPTED[password];
+  const content = Buffer.from(encrypted, "hex");
+  const id = "5f06b85e1619b2b8b56f7b758a0a310a";
 
   const chunks: Buffer[] = [Buffer.from("%PDF-1.4\n")];
   const offsets: number[] = [];
@@ -596,16 +609,14 @@ function encryptedPdf(password: string, title: string): Uint8Array {
   );
   object(`<< /Length ${content.length} >>\nstream\n`, content, "\nendstream");
   object("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
-  object(
-    `<< /Filter /Standard /V 1 /R 2 /P -4 /O <${owner.toString("hex")}> /U <${user.toString("hex")}> >>`,
-  );
+  object(`<< /Filter /Standard /V 1 /R 2 /P -4 /O <${owner}> /U <${user}> >>`);
   const xref = length();
   const entries = offsets
     .map((o) => `${String(o).padStart(10, "0")} 00000 n \n`)
     .join("");
   chunks.push(
     Buffer.from(
-      `xref\n0 7\n0000000000 65535 f \n${entries}trailer\n<< /Size 7 /Root 1 0 R /Encrypt 6 0 R /ID [<${id.toString("hex")}> <${id.toString("hex")}>] >>\nstartxref\n${xref}\n%%EOF\n`,
+      `xref\n0 7\n0000000000 65535 f \n${entries}trailer\n<< /Size 7 /Root 1 0 R /Encrypt 6 0 R /ID [<${id}> <${id}>] >>\nstartxref\n${xref}\n%%EOF\n`,
     ),
   );
   return Buffer.concat(chunks);
@@ -625,13 +636,13 @@ describe("parseForm16 on an encrypted PDF", () => {
     "234C01021990",
     "AAAPZ1234C",
     "aaapz1234c",
-  ])("opens it from PAN and date of birth: %s", async (password) => {
-    const data = encryptedPdf(password, "FORM NO. 16A");
+  ] as const)("opens it from PAN and date of birth: %s", async (password) => {
+    const data = encryptedPdf(password);
     await expect(parseForm16(data, { pan, dob })).rejects.toThrow(opened);
   });
 
   it("uses an explicit password over PAN and date of birth", async () => {
-    const data = encryptedPdf("employer-choice", "FORM NO. 16A");
+    const data = encryptedPdf("employer-choice");
     await expect(
       parseForm16(data, { password: "employer-choice", pan, dob }),
     ).rejects.toThrow(opened);
@@ -641,7 +652,7 @@ describe("parseForm16 on an encrypted PDF", () => {
   });
 
   it("says who sets the password when nothing opens it", async () => {
-    const data = encryptedPdf("employer-choice", "FORM NO. 16A");
+    const data = encryptedPdf("employer-choice");
     await expect(parseForm16(data)).rejects.toThrow(/employer sets it/);
     const error = await parseForm16(data, { pan, dob }).catch((e: Error) => e);
     expect((error as Error).message).toMatch(/employer sets the password/);
