@@ -3,6 +3,40 @@
 All notable changes to this project will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.8.0] - 2026-12-30
+
+Six new tools that read the papers a taxpayer has and check the return before it is submitted, a second prompt, and a website. Nothing signs in to the portal, types into it or submits. Computed tax for every earlier input is unchanged: all 66 validation figures still match.
+
+Rule pack 1.7.0 requires a key that earlier packs lack, so a pre-1.7.0 pack no longer loads.
+
+### Added
+
+- **`check_return`**: checks an ITR-1 to ITR-4 JSON for AY 2026-27 downloaded from the portal. Three separate results: the department's JSON schema, the CBDT validation rules that can be tested from the return alone (141 of 349 for ITR-1, 268 of 790 for ITR-2, 328 of 1,086 for ITR-3, 143 of 424 for ITR-4), and the tax recomputed by this engine from the return's own income figures. Sources: the department's schemas, listed with their addresses in `data/schemas/ay2026-27/sources.json`, and its AY 2026-27 validation-rule documents, named in every result, both from the income tax returns downloads page on incometax.gov.in
+- **`parse_prefill`**: reads the portal's pre-filled data JSON and lists where its sources disagree on salary, interest or dividend
+- **`filing_pack`**: the figures in the order of the AY 2026-27 form, with schedule and item number
+- **`parse_form16`**: Form 16 PDF, Part A and Part B, each figure checked against the form's own totals
+- **`classify_capital_gains`**: Groww (stocks, mutual funds) and INDmoney (US stocks) workbooks sorted into the capital-gains heads, with quarterly totals and Schedule 112A rows. Funds the report does not describe and buyback lots are held back, not guessed
+- **`build_schedule_fa`**: Schedule FA tables A2 and A3 from an INDmoney report or from given holdings and exchange rates
+- **`portal_guide`** prompt: for a client that has its own browser tool. It compares the page the user has open with the filing pack; the user does everything on the portal
+- **Website** (`site/`, GitHub Pages): an old-versus-new comparison that runs this engine in the visitor's browser
+- **Rule pack 1.7.0** `capitalGains.securities` for FY 2025-26: long term after 12 months for listed securities and 24 months for other assets (s.2(42A)), 12.5% without indexation (s.112), both as amended by the Finance (No. 2) Act 2024; specified mutual funds acquired on or after 1 April 2023, and market-linked debentures, always short term (s.50AA); cost substituted by the 31 January 2018 value for shares held by that date (s.55(2)(ac)). Null for tax year 2026-27, whose return forms are not notified, so the capital-gains tool refuses that year
+- **Rule pack 1.7.0** `oldRegime.professionalTaxMax`, Rs 5,000: the most the return accepts u/s 16(iii) (CBDT ITR-2 validation rule 37 for AY 2026-27), carried to tax year 2026-27 until its forms are notified
+
+### Changed
+
+- `file_my_itr` and `filing_checklist` use the new tools and end with a check of the portal's draft
+- Runtime dependencies: `unpdf`, `read-excel-file` and `@cfworker/json-schema` are new
+- The `.mcpb` build gives the bundle a `require`, which the .xlsx reader's CommonJS dependencies need
+
+### Security
+
+- The file-reading tools refuse network paths (`\\host\share`). On Windows, opening one connects to that host, which broke the promise that the server makes no network connection
+
+### Not in this release
+
+- The AIS CSV export: no sample of its layout was available
+- F&O, commodity and other brokers' reports
+
 ## [0.7.0] - 2026-11-14
 
 The six enhancements from the 2026-11-13 plan: four new tools (house property, presumptive income, loss set-off, a one-call "what do I owe"), a filing-status read from today's date, a tax year 2026-27 rule pack, and the move to the 2.x MCP SDK. Computed tax for every input that was valid before is unchanged: all 58 earlier validation figures still match, and `pnpm validate` now checks 24 cases and 66 figures. One reported figure changes: `compute_tax`'s house-property carry-forward when the loss is larger than the income it can be set off against (see Fixed).

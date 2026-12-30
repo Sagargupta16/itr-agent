@@ -20,10 +20,10 @@ nodes:
   losses: { icon: tabler:trending-down, label: Set off losses, note: compute_loss_setoff, in: tools }
   form: { icon: tabler:receipt-tax, label: Pick the form, note: recommend_itr_form, in: tools }
   regimes: { icon: github:git-compare, label: Pick the regime, note: compare_regimes, in: tools }
-  parse: { icon: tabler:file-text, label: Parse exports, note: "parse_form26as, parse_ais", in: tools }
+  parse: { icon: tabler:file-text, label: Parse exports, note: "26AS, AIS, Form 16", in: tools }
   reconcile: { icon: github:diff, label: Reconcile, note: reconcile_documents, in: tools }
   owe: { icon: tabler:calendar, label: What I owe, note: "tax_summary", in: tools }
-  checklist: { icon: tabler:checklist, label: Portal steps, note: filing_checklist, in: tools }
+  checklist: { icon: tabler:checklist, label: Portal steps, note: "filing_pack, check_return", in: tools }
   portal: { icon: tabler:building-bank, label: incometax.gov.in, note: e-verify and submit, in: outside }
 
 edges:

@@ -1,6 +1,6 @@
 {
   "name": "itr-agent",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Local-first MCP filing agent for Indian income tax: pick your ITR form, compute tax, reconcile 26AS/AIS, and walk the filing checklist -- entirely on your machine",
   "keywords": [
     "mcp",
@@ -39,20 +39,28 @@
     "test:watch": "vitest",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json && tsc -p site",
     "inspect": "npx @modelcontextprotocol/inspector node dist/index.js",
     "validate": "node scripts/validate.mjs",
     "bundle": "node scripts/build-mcpb.mjs",
+    "site:build": "tsup --config tsup.site.config.ts",
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
+    "@cfworker/json-schema": "^4.2.0",
     "@modelcontextprotocol/server": "^2.4.0",
+    "read-excel-file": "^9.3.33",
+    "unpdf": "^3.1.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.15",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
+    "@fontsource-variable/geist-mono": "^6.0.1",
+    "@fontsource-variable/inter": "^6.0.1",
     "@modelcontextprotocol/client": "^2.4.0",
     "@types/node": "^26.6.5",
+    "pdf-lib": "^1.17.1",
     "tsup": "^9.0.0",
     "typescript": "^7.0.2",
     "vitest": "^5.0.5"

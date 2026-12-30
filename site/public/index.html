@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>itr-agent: check your ITR before you file</title>
+    <meta
+      name="description"
+      content="A local MCP server for Indian income tax. It reads Form 16, AIS, 26AS and broker reports, compares both regimes, and checks your ITR draft against the tax department's own rules."
+    />
+    <meta name="theme-color" content="#0b1012" />
+    <link rel="canonical" href="https://sagargupta.online/itr-agent/" />
+    <meta property="og:title" content="itr-agent: check your ITR before you file" />
+    <meta
+      property="og:description"
+      content="Reads your tax papers, compares both regimes and checks the draft return. On your computer."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sagargupta.online/itr-agent/" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Cpath d='M10 8h12M10 13h12M10 8c8 0 8 10 0 10l9 7' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="top wrap">
+      <a class="brand" href="#top">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="7" />
+          <path d="M10 8h12M10 13h12M10 8c8 0 8 10 0 10l9 7" />
+        </svg>
+        itr-agent
+      </a>
+      <nav aria-label="Page">
+        <a class="wide" href="#calculator">Calculator</a>
+        <a class="wide" href="#install">Install</a>
+        <a href="https://github.com/Sagargupta16/itr-agent">GitHub</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero wrap">
+        <div class="pitch">
+          <h1>Check your ITR before you file.</h1>
+          <p class="lead">
+            An MCP server that gives your AI app a real tax engine for India. It
+            reads your tax papers, compares both regimes, and tests the draft
+            return against the department's own rules.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="#install">Install</a>
+            <a class="button" href="#calculator">Compare regimes</a>
+          </div>
+          <p class="fine">
+            Free and open source. AY 2026-27, ITR-1 to ITR-4.
+          </p>
+        </div>
+
+        <figure class="sheet" data-reveal>
+          <figcaption>
+            <span>check_return</span>
+            <span>ITR-1 draft, 3 findings</span>
+          </figcaption>
+          <ol class="findings">
+            <li>
+              <p>Income from other sources is the sum of its rows</p>
+              <div class="pair">
+                <s>&#8377;15,000</s><b>&#8377;25,000</b><small>rule 52</small>
+              </div>
+            </li>
+            <li>
+              <p>Gross total income is the sum of the heads</p>
+              <div class="pair">
+                <s>&#8377;14,50,000</s><b>&#8377;14,40,000</b><small>rule 174</small>
+              </div>
+            </li>
+            <li>
+              <p>TDS claimed is the sum of the three TDS schedules</p>
+              <div class="pair">
+                <s>&#8377;1,10,400</s><b>&#8377;1,01,400</b><small>rule 108</small>
+              </div>
+            </li>
+          </ol>
+          <p class="sheet-foot">
+            Real output on a made-up return with two planted mistakes. The rule
+            numbers are from the tax department's ITR-1 validation rules.
+          </p>
+        </figure>
+      </section>
+
+      <section id="calculator" class="wrap" data-reveal>
+        <div class="head">
+          <h2>Old regime or new?</h2>
+          <p>
+            This is the same engine the server runs, working in this page. Nothing
+            you type leaves it.
+          </p>
+        </div>
+        <div class="calc">
+          <form class="inputs">
+            <label>
+              <span>Salary before standard deduction</span>
+              <span class="money"><input id="salary" inputmode="numeric" autocomplete="off" value="1800000" /></span>
+            </label>
+            <label>
+              <span>Interest and other income</span>
+              <span class="money"><input id="other" inputmode="numeric" autocomplete="off" value="40000" /></span>
+            </label>
+            <label>
+              <span>Old-regime deductions and exemptions</span>
+              <span class="money"><input id="deductions" inputmode="numeric" autocomplete="off" value="350000" /></span>
+              <small>80C, 80D, HRA, home-loan interest and the like</small>
+            </label>
+            <label>
+              <span>Age</span>
+              <select id="age">
+                <option value="below60">Below 60</option>
+                <option value="senior">60 to 79</option>
+                <option value="superSenior">80 or more</option>
+              </select>
+            </label>
+          </form>
+
+          <div class="outcome">
+            <fieldset class="regimes" aria-label="Show the working for">
+              <button type="button" data-regime="new" aria-pressed="true">
+                <span>New regime</span><strong id="tax-new"></strong>
+              </button>
+              <button type="button" data-regime="old" aria-pressed="false">
+                <span>Old regime</span><strong id="tax-old"></strong>
+              </button>
+            </fieldset>
+            <p id="verdict" aria-live="polite"></p>
+            <ol id="ladder" class="ladder" aria-label="Tax by slab"></ol>
+            <dl id="receipt" class="receipt"></dl>
+          </div>
+        </div>
+        <p class="fine">
+          FY 2025-26, resident individual, slab income only. Capital gains, house
+          property and business income are in the server, not in this form.
+        </p>
+      </section>
+
+      <section class="wrap" data-reveal>
+        <div class="head">
+          <h2>It reads the papers you have.</h2>
+          <p>
+            The tools open the files and add up the figures. The AI does not do
+            the arithmetic.
+          </p>
+        </div>
+        <dl class="papers">
+          <div><dt>Form 16</dt><dd>PDF from your employer, Part A and Part B</dd></div>
+          <div><dt>AIS</dt><dd>The encrypted JSON from the portal</dd></div>
+          <div><dt>Form 26AS</dt><dd>The text file from TRACES</dd></div>
+          <div><dt>Pre-filled data</dt><dd>The portal's JSON, with entries that disagree flagged</dd></div>
+          <div><dt>Broker reports</dt><dd>Groww stocks and mutual funds, INDmoney US stocks</dd></div>
+          <div><dt>Your draft return</dt><dd>The JSON from the Return Summary page</dd></div>
+        </dl>
+      </section>
+
+      <section class="wrap" data-reveal>
+        <div class="head">
+          <h2>You file. It never does.</h2>
+        </div>
+        <div class="limits">
+          <ul>
+            <li>It does not sign in to the portal.</li>
+            <li>It does not type into the portal or submit for you.</li>
+            <li>It opens no network connection and sends no usage data.</li>
+          </ul>
+          <p>
+            One thing to know: your AI app sees what the tools return. If that app
+            uses a hosted model, the figures from your papers reach that provider.
+          </p>
+        </div>
+      </section>
+
+      <section class="wrap" data-reveal>
+        <div class="head">
+          <h2>Matches the Budget Speech.</h2>
+          <p>
+            Tax on the incomes the Finance Minister listed on 1 February 2025,
+            against what the engine works out in this page now. Before cess.
+          </p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Income</th><th>Budget Speech</th><th>This engine</th></tr>
+          </thead>
+          <tbody id="published"></tbody>
+        </table>
+        <p class="fine">
+          All cases, with sources:
+          <a href="https://github.com/Sagargupta16/itr-agent/blob/main/docs/validation.md">the validation table</a>.
+        </p>
+      </section>
+
+      <section id="install" class="wrap" data-reveal>
+        <div class="head">
+          <h2>Install it.</h2>
+          <p>Needs Node 22 or later.</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Your app">
+          <button type="button" role="tab" id="t-code" aria-controls="p-code" aria-selected="true">Claude Code</button>
+          <button type="button" role="tab" id="t-desktop" aria-controls="p-desktop" aria-selected="false" tabindex="-1">Claude Desktop</button>
+          <button type="button" role="tab" id="t-other" aria-controls="p-other" aria-selected="false" tabindex="-1">Other apps</button>
+        </div>
+        <div class="panel" role="tabpanel" id="p-code" aria-labelledby="t-code">
+          <div class="code">
+            <pre id="c-code">claude mcp add itr-agent -- npx -y itr-agent</pre>
+            <button type="button" data-copy="c-code">Copy</button>
+          </div>
+          <p>Then ask: "Help me file my ITR."</p>
+        </div>
+        <div class="panel" role="tabpanel" id="p-desktop" aria-labelledby="t-desktop" hidden>
+          <p>
+            Download the <code>.mcpb</code> file from the
+            <a href="https://github.com/Sagargupta16/itr-agent/releases/latest">latest release</a>
+            and double-click it.
+          </p>
+        </div>
+        <div class="panel" role="tabpanel" id="p-other" aria-labelledby="t-other" hidden>
+          <div class="code">
+            <pre id="c-other">{
+  "mcpServers": {
+    "itr-agent": {
+      "command": "npx",
+      "args": ["-y", "itr-agent"]
+    }
+  }
+}</pre>
+            <button type="button" data-copy="c-other">Copy</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <p>
+        Not tax advice. The portal's own validation is final. Not connected with
+        the Income Tax Department.
+      </p>
+      <p>
+        <span id="version"></span> by
+        <a href="https://sagargupta.online">Sagar Gupta</a>, MIT license.
+        <a href="https://www.npmjs.com/package/itr-agent">npm</a>
+      </p>
+    </footer>
+  </body>
+</html>

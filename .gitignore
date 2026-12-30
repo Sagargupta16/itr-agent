@@ -3,6 +3,8 @@ node_modules/
 dist/
 # .mcpb Desktop bundle output (pnpm bundle)
 build/
+# website output (pnpm site:build)
+dist-site/
 
 # stray tsc emit next to the sources. `tsc -p tsconfig.test.json` without
 # --noEmit writes .js/.d.ts beside every .ts because that config widens rootDir

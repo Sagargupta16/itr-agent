@@ -5,6 +5,7 @@
       "src/**",
       "tests/**",
       "scripts/**",
+      "site/**",
       "*.ts",
       "*.json",
       "!!**/.claude"

@@ -27,7 +27,15 @@ pnpm test
 
 New FY = new `data/fyYYYY-YY.json` pack + `availableYears()` update + golden tests for the changed rules. Engine code changes should be rare -- if a rule change needs code, consider whether the rule pack schema should grow instead.
 
-`data/fy2026-27.json` is the model for a year under a different Act: its `statute` block (`act`, `sectionMap`, `note`, `forms`) tells `list_tax_years` and the result disclaimers which section numbers the notes cite. `validatePack()` refuses a pack that lacks the pack 1.6.0 keys (`houseProperty`, `lossCarryForward`, `fee234I`, `statute` and the 44AE fields), so copy the newest pack and change figures, citing each one in `sources`.
+`data/fy2026-27.json` is the model for a year under a different Act: its `statute` block (`act`, `sectionMap`, `note`, `forms`) tells `list_tax_years` and the result disclaimers which section numbers the notes cite. `validatePack()` refuses a pack that lacks the pack 1.6.0 keys (`houseProperty`, `lossCarryForward`, `fee234I`, `statute` and the 44AE fields) or the 1.7.0 keys `oldRegime.professionalTaxMax` and `capitalGains.securities` (the second is null for a year whose rules are not researched yet), so copy the newest pack and change figures, citing each one in `sources`.
+
+## Return schemas
+
+`data/schemas/ay2026-27/` holds the department's ITR-1 to ITR-4 JSON schemas as published (whitespace removed), with their addresses and versions in `sources.json`. Replace them whole when the department publishes a new version; never edit them.
+
+## Website
+
+`site/` is the page at [sagargupta.online/itr-agent](https://sagargupta.online/itr-agent/). It imports the engine from `src/`, so it shows what the server computes. `pnpm site:build` writes it to `dist-site/`, and `pages.yml` deploys it from `main`.
 
 ## Diagrams
 

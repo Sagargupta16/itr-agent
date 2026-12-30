@@ -1,7 +1,7 @@
 {
 	"fy": "2026-27",
 	"ay": "2027-28",
-	"rulePackVersion": "1.6.0",
+	"rulePackVersion": "1.7.0",
 	"sources": [
 		"Income-tax Act, 2025 (30 of 2025) as amended by the Finance Act 2026, in force from 1 April 2026; tax year 2026-27 is the first tax year under it. Text read from incometaxindia.gov.in (income_tax_act_2025_as_amended_by_fa_act_2026-pdf) on 2026-11-13",
 		"Income-tax Rules, 2026 (G.S.R. 198(E), 20 March 2026), in force from 1 April 2026",
@@ -139,6 +139,7 @@
 			"24b_selfOccupied": 200000,
 			"housePropertyLossSetOff": 200000
 		},
+		"professionalTaxMax": 5000,
 		"employerNps80CCD2": {
 			"pctOfSalaryPrivate": 0.1,
 			"pctOfSalaryGovernment": 0.14
@@ -151,7 +152,8 @@
 		"basicExemptionSetOff": {
 			"against111A": true,
 			"against112A": true
-		}
+		},
+		"securities": null
 	},
 	"surcharge": {
 		"slabs": [
