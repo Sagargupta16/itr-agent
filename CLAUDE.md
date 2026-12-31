@@ -25,7 +25,7 @@ CI runs lint, typecheck, test, build and validate on Linux and Windows, and chec
 - A release is a published GitHub release `vX.Y.Z`. `publish.yml` needs that version in `package.json`, in `server.json` twice (top level and `packages[0]`) and as a `CHANGELOG.md` heading, then publishes to npm by OIDC trusted publishing (no token), lists it on the MCP registry and attaches the bundle.
 - The registry steps are `continue-on-error`, so a green run does not prove the listing: read the registry. `gh workflow run publish.yml` runs the checks without publishing; with `-f list_version=X.Y.Z` it lists a version that is already on npm.
 - A bare E404 on npm's PUT means the trusted publisher link is missing, mismatched or allows only staged publishing. The workflow's own exchange step prints the reason.
-- Generated, never hand-edited: `docs/validation.md` (from `scripts/validation-cases.json`, `pnpm validate --write`), `docs/diagrams/*.svg` (from the YAML specs beside them with orrery, see CONTRIBUTING.md) and `docs/demo-*.svg` (from `scripts/demo.mjs --svg-data` with the svg-forge plugin).
+- Generated, never hand-edited: `docs/validation.md` (from `scripts/validation-cases.json`, `pnpm validate --write`), `docs/diagrams/*.svg` (from the YAML specs beside them with orrery, see CONTRIBUTING.md), `docs/demo-*.svg` (from `scripts/demo.mjs --svg-data` with the svg-forge plugin) and `docs/readme/*.svg` (`python scripts/build_pictures.py`, which reads the rule pack, the source and two tests and stops when a figure it shows has changed).
 - `docs/v0.2-spec.md` is a design spec with much still unbuilt, not a description of the product. Update its status table when an item lands.
 
 ## Gotchas

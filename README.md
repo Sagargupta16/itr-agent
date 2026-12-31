@@ -5,36 +5,79 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-stdio-blueviolet)](https://modelcontextprotocol.io)
 
-Local-first ITR filing agent for Indian income tax. Claude interviews you one question at a time, picks your ITR form, computes your tax deterministically on your machine, reconciles your documents, and walks you to the portal's submit button -- no accounts, no uploads, no cloud.
+Local-first filing agent for Indian income tax returns, as an MCP server. Your AI client interviews you one question at a time. itr-agent picks your ITR form, reads your tax papers, works out the tax with code on your machine, checks the draft, and walks you to the portal's submit button -- no accounts, no uploads.
 
-Works with Claude Desktop, Claude Code, and any MCP client. Try the tax engine in your browser at [sagargupta.online/itr-agent](https://sagargupta.online/itr-agent/). Formerly published as [`itr-mcp`](https://www.npmjs.com/package/itr-mcp).
+<p>
+<picture>
+  <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="docs/readme/install-dark-phone.svg">
+  <source media="(max-width: 1011px)" srcset="docs/readme/install-light-phone.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/install-dark.svg">
+  <img src="docs/readme/install-light.svg" width="880" alt="In a terminal, claude mcp add itr-agent -- npx -y itr-agent adds the server, and claude mcp list shows it connected. It brings 22 tools and 2 prompts, for example recommend_itr_form, compare_regimes, reconcile_documents, tax_summary and check_return. Then someone asks Claude Code: check my draft return before I submit it. The tool check_return is called. The answer: not yet, one total is wrong. Income from other sources says Rs 15,000 and the sum of its rows is Rs 25,000, rule 52 in the tax department's ITR-1 list. Not tax advice, the portal's check is final.">
+</picture>
+</p>
+
+```bash
+claude mcp add itr-agent -- npx -y itr-agent
+```
+
+Run it in the folder where you do your taxes, start `claude` there and ask in your own words, or type `/mcp__itr-agent__file_my_itr` for the guided interview. It needs Node.js 22 or later.
+
+Works with Claude Code, Claude Desktop, Codex, Grok Build (formerly Cursor), GitHub Copilot, and any MCP client. Try the tax engine in your browser at [sagargupta.online/itr-agent](https://sagargupta.online/itr-agent/). Formerly published as [`itr-mcp`](https://www.npmjs.com/package/itr-mcp).
+
+**It never files anything, and it is not tax advice.** Read [Scope and limitations](#scope-and-limitations) before you rely on a figure, and the [Disclaimer](#disclaimer).
+
+**[How it works](#how-it-works)** | **[Install for your client](#install)** | **[The guided interview](#the-agent)** | **[All tools](#tools-v08)** | **[Validation](#validation)** | **[Limits](#scope-and-limitations)**
+
+## How it works
+
+<p>
+<picture>
+  <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="docs/readme/how-it-works-dark-phone.svg">
+  <source media="(max-width: 1011px)" srcset="docs/readme/how-it-works-light-phone.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/how-it-works-dark.svg">
+  <img src="docs/readme/how-it-works-light.svg" width="880" alt="On your computer, three sources fill one worksheet of the tool tax_summary, line by line; code does the math, not the model. Your answer in the chat: salary of 9 lakh, new regime, filed in July. The rules of the year in fy2025-26.json: standard deduction 75,000, slabs of 0, 5 and 10 percent, rebate under 87A up to 60,000, so total income is 8,25,000 and the tax is 0. Your Form 26AS: three TDS rows of 30,000, of which only the final one counts, not the unmatched and the provisional one. The refund is Rs 30,000. itr-agent makes no network call. Outside your computer, on incometax.gov.in, you file yourself; itr-agent never signs in, pays or submits.">
+</picture>
+</p>
+
+1. **You answer, and your papers stay on your disk.** itr-agent opens only the files it is given a path to, and only reads them: Form 16, Form 26AS, AIS, the portal's JSON files and broker workbooks.
+2. **The rules come from one file for each tax year.** [`data/fy2025-26.json`](data/fy2025-26.json) (AY 2026-27, the default) and [`data/fy2026-27.json`](data/fy2026-27.json) hold every rate, limit and due date, with their sources.
+3. **Code does the math.** The model asks questions and calls tools; it never computes a figure. In the picture, 9 lakh of salary pays no tax, but only one of the three TDS rows is final, so the refund is Rs 30,000 and not Rs 90,000.
+4. **You file.** The last step is yours, on the portal.
+
+The figures in the picture are what `tax_summary` returned for a made-up Form 26AS from this repo's tests. What a tool returns goes to your AI client like any other message, so with a hosted model the parsed contents reach that provider: see [Design principles](#design-principles).
+
+## A session
+
+An example from before the due date:
 
 ```
-You:    Help me file my ITR.
-Claude: [file_my_itr] One question at a time. First: were you a resident of India
+You:    /mcp__itr-agent__file_my_itr
+Claude: One question at a time. First: were you a resident of India
         for all of FY 2025-26?
 You:    Yes, salaried, and I have vested US RSUs from my employer.
 Claude: [recommend_itr_form] Foreign assets (Schedule FA) rule out ITR-1: you file
         ITR-2, due 2026-07-31. Next: how many employers this year?
 ```
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/demo-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/demo-light.svg">
   <img width="600" src="docs/demo-dark.svg" alt="Terminal animation of five tool calls against the built server. recommend_itr_form with foreign assets: ITR-2, due 2026-07-31, ITR-1 ruled out because foreign assets need Schedule FA. compare_regimes on 18L salary with 3.75L deductions: new Rs 1,50,800 vs old Rs 2,34,000, new saves Rs 83,200. compute_tax on 12.75L salary: Rs 0 after a Rs 60,000 rebate. The same salary plus 1.25L LTCG: Rs 62,400, because total income of Rs 13,25,000 loses the 87A rebate. schedule_advance_tax on 2.4L tax with 1.8L TDS: Jun Rs 9,000, Sep Rs 18,000, Dec Rs 18,000, Mar Rs 15,000.">
 </picture>
+</p>
 
 Those are the calls Claude makes during the interview, sent to the built server by [`scripts/demo.mjs`](scripts/demo.mjs). Every figure in the animation is one that run printed.
 
 ## Why
 
-Every Indian tax tool wants your data on their servers. itr-agent flips it: your documents stay local, the LLM never does arithmetic, and every number comes from a versioned rule pack you can audit. The agent layer drives the interview; the deterministic engine does the math.
+An online tax tool wants your data on its servers. itr-agent flips it: your documents stay local, the LLM never does arithmetic, and every number comes from a versioned rule pack you can audit. The agent layer drives the interview; the deterministic engine does the math.
 
 **What it will never do:** submit the return for you. India has no public filing API -- returns are filed by you on [incometax.gov.in](https://www.incometax.gov.in) (or by an authorized ERI/CA). The agent takes you to that button with every number verified; you press it.
 
 ## The agent
 
-`file_my_itr` (MCP prompt) runs the guided interview:
+`file_my_itr` (MCP prompt) runs the guided interview. In Claude Code type `/mcp__itr-agent__file_my_itr`; in another client, pick it where the client lists MCP prompts.
 
 1. `list_tax_years` -> `status`: worked out from today's date in India, so the agent knows whether the return is on time or belated (and the s.234F fee) before anything else
 2. Residency, age band -- one question at a time
@@ -50,13 +93,28 @@ Every Indian tax tool wants your data on their servers. itr-agent flips it: your
 
 If your client already has a browser tool, the `portal_guide` prompt lets it look at the page you have open and compare it with the pack. You sign in, type, pay, submit and e-verify. The portal blocks automated browsers for users it has not authorized, and the prompt tells the model to stop there and carry on in chat.
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/filing-flow-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/diagrams/filing-flow-light.svg">
   <img width="880" src="docs/diagrams/filing-flow-light.svg" alt="The guided filing interview as a numbered flow. Step 1: you answer Claude one question at a time on residency, income and losses. Claude then calls the itr-agent tools in order: step 2 compute_loss_setoff returns the loss set-off and carry-forward, step 3 recommend_itr_form returns the form and deadline, step 4 compare_regimes returns the regime and savings, step 5 the parsers read your 26AS, AIS and Form 16 and return the TDS rows, step 6 reconcile_documents returns the mismatches, step 7 tax_summary returns what you owe, step 8 is the portal steps, with filing_pack for the figures and check_return for the draft. Step 9, drawn dashed because it happens outside the tool: you e-verify and press submit on incometax.gov.in.">
 </picture>
+</p>
 
 ## Tools (v0.8)
+
+| You want to | Tools |
+| --- | --- |
+| Pick the form and know the dates | `recommend_itr_form`, `list_tax_years` |
+| Work out the tax | `compute_tax`, `compare_regimes`, `tax_summary`, `compute_interest_234`, `schedule_advance_tax`, `list_deductions` |
+| Work out one part of it | `compute_hra`, `compute_house_property`, `compute_presumptive_income`, `compute_loss_setoff`, `classify_capital_gains`, `build_schedule_fa` |
+| Read your papers and compare them | `parse_form16`, `parse_form26as`, `parse_ais`, `parse_prefill`, `reconcile_documents` |
+| Fill in the return and check it | `filing_checklist`, `filing_pack`, `check_return` |
+
+That is 22 tools and two prompts, `file_my_itr` and `portal_guide`. All tools are read-only (`readOnlyHint: true`), take zod-validated inputs, and return `structuredContent` alongside the human-readable text.
+
+<details>
+<summary><b>What each tool does, with its limits</b></summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -83,21 +141,45 @@ If your client already has a browser tool, the `portal_guide` prompt lets it loo
 | `reconcile_documents` | Form 16 vs AIS vs 26AS mismatch report -- the checks that pre-empt 143(1)(a) intimations and 139(9) defect notices (TDS over-claim against the creditable 26AS total, non-final booking status, missing employer, undeclared AIS interest/dividend). Reads the 26AS and AIS files itself (`form26asPath`, `aisFile` with the AIS groups you count as interest or dividend), so no row or total is copied through the model |
 | `list_tax_years` | Supported fiscal years + AY 2026-27 filing deadlines with their statutory citations. `status` is worked out from today's date in India (pass `asOf` to plan ahead): the phase per ITR form group (on time, belated with the s.234F fee, or updated return only), days left, the revised-return window with the s.234-I fee, and the next advance tax instalment. `statutes` gives each year's Act and, for tax year 2026-27, the map from the 1961 section numbers the notes cite to the Income-tax Act 2025 |
 
-That is 22 tools and two prompts, `file_my_itr` and `portal_guide`. All tools are read-only (`readOnlyHint: true`), take zod-validated inputs, and return `structuredContent` alongside the human-readable text.
+</details>
 
 ## Install
 
 `npx -y itr-agent` installs the current release from npm. Releases are published by `publish.yml` through npm trusted publishing, each with a signed provenance attestation; the first was 0.6.0 on 2026-11-13. Before that npm served 0.3.0 from July 2026, so if `npx` ever gives you 0.3.0 from a cache, ask for `itr-agent@latest`.
 
-### Claude Code
+<details open>
+<summary><b>Claude Code</b></summary>
 
 ```bash
 claude mcp add itr-agent -- npx -y itr-agent
 ```
 
-### Claude Desktop
+This adds it for the folder you are in. For all your folders:
 
-Add to `claude_desktop_config.json`:
+```bash
+claude mcp add --scope user itr-agent -- npx -y itr-agent
+```
+
+`claude mcp list` should say `Connected`. `/mcp` inside a session shows the tools, and `claude mcp remove itr-agent` takes it out again. More in the [Claude Code docs](https://code.claude.com/docs/en/mcp).
+
+</details>
+
+<details>
+<summary><b>Claude Desktop, one click</b></summary>
+
+From the v0.5.3 release on, every [GitHub release](https://github.com/Sagargupta16/itr-agent/releases) carries `itr-agent-<version>.mcpb` and its `.sha256`. The bundle inlines the server and its dependencies into one file, so there is no npm or `npx` step.
+
+1. Download the `.mcpb` file of the [latest release](https://github.com/Sagargupta16/itr-agent/releases/latest).
+2. Open it with Claude Desktop, or go to Settings > Desktop app, choose Manage next to Extensions, then Advanced settings and Install Extension. In an older version start at Settings > Extensions.
+
+The bundle asks for Node 22 or later, like the npm package. Claude Desktop brings its own Node.js, so you do not have to install it ([Claude's help page](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)). A newer version is a new download. `pnpm bundle` builds the same file locally into `build/`.
+
+</details>
+
+<details>
+<summary><b>Claude Desktop, config file</b></summary>
+
+Open Settings > Developer > Edit Config and add this to `claude_desktop_config.json`:
 
 ```json
 {
@@ -110,11 +192,98 @@ Add to `claude_desktop_config.json`:
 }
 ```
 
-### Claude Desktop, one click
+Then quit Claude Desktop and start it again ([MCP docs](https://modelcontextprotocol.io/docs/develop/connect-local-servers)).
 
-From the v0.5.3 release on, every [GitHub release](https://github.com/Sagargupta16/itr-agent/releases) carries `itr-agent-<version>.mcpb` and its `.sha256`. The bundle inlines the server and its dependencies into one file, so there is no npm or `npx` step: double-click it, or use Settings > Extensions > Install Extension in Claude Desktop. It needs Node 22 or later, like the npm package. `pnpm bundle` builds the same file locally into `build/`.
+</details>
 
-### From source
+<details>
+<summary><b>Codex</b></summary>
+
+```bash
+codex mcp add itr-agent -- npx -y itr-agent
+```
+
+It writes this to `~/.codex/config.toml`, which the Codex CLI, the IDE extension and the ChatGPT desktop app share:
+
+```toml
+[mcp_servers.itr-agent]
+command = "npx"
+args = ["-y", "itr-agent"]
+```
+
+`/mcp` inside Codex shows it ([Codex docs](https://learn.chatgpt.com/docs/extend/mcp)).
+
+</details>
+
+<details>
+<summary><b>Grok Build (formerly Cursor)</b></summary>
+
+Put this in `~/.cursor/mcp.json` for all your projects, or in `.cursor/mcp.json` of one project. The folder still has the old name.
+
+```json
+{
+  "mcpServers": {
+    "itr-agent": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "itr-agent"]
+    }
+  }
+}
+```
+
+More in the [Grok Build docs](https://docs.grok.com/build/agents-window/mcp).
+
+</details>
+
+<details>
+<summary><b>VS Code with GitHub Copilot, and Copilot CLI</b></summary>
+
+Both read `~/.copilot/mcp-config.json`:
+
+```json
+{
+  "mcpServers": {
+    "itr-agent": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "itr-agent"],
+      "tools": ["*"]
+    }
+  }
+}
+```
+
+In VS Code you can also run **MCP: Add Server**, choose Command (stdio), enter `npx -y itr-agent` and pick Global > Copilot Global. In Copilot CLI it is one command:
+
+```bash
+copilot mcp add itr-agent -- npx -y itr-agent
+```
+
+The older `.vscode/mcp.json` has a different format, with `servers` in place of `mcpServers`. See the [VS Code reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) and the [Copilot CLI docs](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers).
+
+</details>
+
+<details>
+<summary><b>Gemini CLI, or another MCP client</b></summary>
+
+Any client that starts a local (stdio) server works. The command is `npx` and the arguments are `-y itr-agent`. Most clients take this block, Gemini CLI in `~/.gemini/settings.json` ([docs](https://geminicli.com/docs/tools/mcp-server/)):
+
+```json
+{
+  "mcpServers": {
+    "itr-agent": {
+      "command": "npx",
+      "args": ["-y", "itr-agent"]
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><b>From source</b></summary>
 
 ```bash
 git clone https://github.com/Sagargupta16/itr-agent
@@ -124,13 +293,20 @@ pnpm build
 node dist/index.js   # stdio server
 ```
 
-### Migrating from itr-mcp
+</details>
+
+<details>
+<summary><b>Migrating from itr-mcp</b></summary>
 
 Same server, new name. Replace `itr-mcp` with `itr-agent` in your MCP config; the `itr-mcp` npm package is deprecated and frozen at v0.2.0.
 
+</details>
+
+Checked on 2026-12-31: Claude Code 2.1.358 ran the command and connected to the server, Codex 0.169.1 wrote the config shown, and the bundle of v0.8.0 started and listed its tools. The other settings come from each client's own documentation, read on the same day, and were not tried here.
+
 ## Example prompts
 
-- "Help me file my ITR." (starts the guided interview)
+- "Help me file my ITR, one question at a time." (`file_my_itr` has the full interview)
 - "I'm salaried with US RSUs and 2L of equity LTCG -- which ITR form am I supposed to file?"
 - "My CTC is 18L with 50K NPS through my employer -- which regime should I pick for FY 2025-26?"
 - "My estimated tax is 2.4L and TDS covers 1.8L. Plan my advance tax installments."
@@ -145,6 +321,9 @@ Same server, new name. Replace `itr-mcp` with `itr-agent` in your MCP config; th
 
 The s.139(1) due date for FY 2025-26 is in `deadlines` (`list_tax_years` prints them, with the statutory basis for each in `deadlineCitations`, and its `status` says from today's date which phase each form group is in). Once it has passed, the return is **belated under s.139(4)** and four things change. `file_my_itr` asks about timing before anything else, because two of them are cheaper to know up front.
 
+<details>
+<summary><b>The dates, the fee, the interest and the losses</b></summary>
+
 The pack's `deadlines.itr1_2` is 2026-07-31 (s.139(1) Explanation 2(c)). `deadlines.itr3_4_nonAudit` is 2026-08-31: Finance Act 2026 moved non-audit assessees with business or professional income to 31 August from AY 2026-27, and CBDT granted no further extension (checked 2026-09-10). Audit cases are later again (`deadlines.audit`, 31 October), and no tool ever selects it because nothing here takes a 44AB input, so `recommend_itr_form` and `filing_checklist` both report the non-audit date and both say so in `notes`.
 
 - **You can still file**, up to `deadlines.belated` (2026-12-31 for AY 2026-27) or before the assessment is completed, whichever is earlier.
@@ -153,6 +332,8 @@ The pack's `deadlines.itr1_2` is 2026-07-31 (s.139(1) Explanation 2(c)). `deadli
 - **s.80 forfeits this year's loss carry-forward.** Business, speculative and capital losses of the current year cannot be carried forward in a belated return. Set-off of losses already determined in an earlier year survives, and so does the house-property loss carry-forward (s.71B). `recommend_itr_form` says this in `notes` whenever a business, speculative or capital loss flag is set, so its ITR-3 recommendation is not read as an unconditional carry-forward. A house-property-only loss does not trigger it, because s.71B carries that one forward either way.
 
 **Revising a filed return.** Finance Act 2026 substituted s.139(5): a revised return may now be filed any time before the end of the AY (`deadlines.revised`, 2027-03-31), no longer three months before it. A revision filed after `deadlines.revisedWithoutFee234I` (2026-12-31) attracts the new s.234-I fee: the pack's `fee234I` carries it (Rs 1,000 where total income is up to Rs 5 lakh, else Rs 5,000; Finance Act 2026 s.16, from 1 March 2026), and `list_tax_years` `status` quotes it once the date has passed.
+
+</details>
 
 Not modeled, deliberately: whether a belated business filer keeps the old-regime election (s.115BAC(6) / Form 10-IEA is due on or before the s.139(1) date). Ask a CA before relying on either answer.
 
@@ -177,19 +358,24 @@ Honest boundaries, so you know before you rely on it. [`docs/v0.2-spec.md`](docs
 - **Transaction-date rules not yet split.** The engine applies each year's rates uniformly; the 23-Jul-2024 capital-gains rate flip and the 1-Oct-2024 buyback change matter for FY 2024-25 returns, which this pack does not cover.
 - **The encrypted AIS file is not a safe place to store your data.** Its password is your PAN plus your date of birth, stretched with only 1,000 PBKDF2-SHA256 iterations. Once someone knows your PAN, every plausible DOB can be tried in about 4 seconds single-threaded (measured on a laptop: 0.11 ms per key derivation over a ~36,600-date space). That is the portal's scheme, not this tool's choice, and nothing here can strengthen it -- treat a downloaded AIS export as effectively unencrypted and delete it when you are done.
 - **`parse_ais` decryption is unproven on a live export.** The AIS password scheme is reverse-engineered from open-source utilities and verified against this repo's synthetic round-trip, never against a file the portal actually produced. If it fails, the error tells you to pass `password` explicitly or use the portal's CSV export, and [an issue report](https://github.com/Sagargupta16/itr-agent/issues) with your download date helps fix it. Every other tool is unaffected.
-- **Not tax advice.** Complex cases belong with a CA. Every output says so.
+- **Not tax advice.** Complex cases belong with a CA. The tools that work out a figure, check a return or list deductions say so in the result; the ones that only read a paper do not.
 
 ## Architecture
 
 One stdio process, three layers, no network. The prompt sequences the interview, the MCP layer (`@modelcontextprotocol/server` 2.4.0, with zod) validates every input, and pure functions over a versioned JSON rule pack produce every number. The parsers use `unpdf` for the Form 16 PDF and `read-excel-file` for broker workbooks, and `check_return` uses `@cfworker/json-schema` for the department's schema; with their own dependencies the runtime tree is 12 packages.
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/diagrams/architecture-light.svg">
   <img width="880" src="docs/diagrams/architecture-light.svg" alt="Architecture of itr-agent. Inside the boundary labelled Your machine: you chat with an MCP client (Claude Desktop or Claude Code), which speaks JSON-RPC over stdio to the itr-agent Node process. Inside that process the stdio transport (src/index.ts) hands requests to the MCP tool surface (22 tools and two prompts, zod-validated inputs), which calls three groups of pure engine functions in src/engine (the tax engine for slabs, 87A, surcharge, cess and loss set-off; the form picker, the filing pack and the return check; capital gains, Schedule FA, interest and HRA) and three groups of read-only parsers in src/parsers (Form 26AS and AIS, the AIS decrypted on-device; the Form 16 PDF and broker workbooks; the portal's pre-filled data and draft return). The engine reads every constant from the rule pack for the year asked (data/fy2025-26.json by default, or data/fy2026-27.json), validated at load. The parsers read your tax documents from files on your disk through an extension allow-list. A dashed arrow from you to incometax.gov.in, drawn outside the tool, marks the one step itr-agent never does: you press submit, because no filing API exists.">
 </picture>
+</p>
 
 The spec behind the picture is [`docs/diagrams/architecture.yaml`](docs/diagrams/architecture.yaml), rendered with [orrery](https://github.com/Sagargupta16/orrery); every node names the source file it stands for.
+
+<details>
+<summary><b>Design decisions and why</b></summary>
 
 | Decision | Why |
 | --- | --- |
@@ -199,16 +385,21 @@ The spec behind the picture is [`docs/diagrams/architecture.yaml`](docs/diagrams
 | `structuredContent` beside text | Downstream tools (`reconcile_documents`) consume the parsed 26AS/AIS directly, while the text mirror masks PAN for the chat transcript |
 | CI asserts computed figures | On Ubuntu and Windows across Node 22/24/26, the smoke test boots `dist/index.js`, sends JSON-RPC, and checks 12.75L salary = Rs 0 and 15L other income = Rs 1,09,200. A separate job installs the packed npm tarball and repeats the 1,09,200 check as a user would run it. `pnpm validate` replays all 66 validation figures on every leg, and a third job unpacks the `.mcpb` bundle where no `node_modules` can reach it and repeats the check again |
 
+</details>
+
 ## Design principles
 
 - **Local-only.** stdio transport, no network calls, no telemetry, no accounts. Your documents are read from disk by this process and never uploaded anywhere. AIS decryption happens entirely on-device with Node's crypto -- the reverse-engineered password scheme has un-peppered fallbacks and an explicit `password` override in case the format rotates.
 - **What your MCP client still sees.** Parsed output is returned to whatever client you connected, so if that client is a hosted LLM, the parsed contents reach that provider like any other message. PAN is masked in the human-readable text mirror, but the `structuredContent` payload carries the full parsed document (PAN, TANs, deductor names, amounts) because downstream tools need it. Local-only describes this server, not your whole stack -- for maximum privacy, run it against a local model.
-- **The LLM never does math.** Every rupee is computed by pure functions over `data/fy2025-26.json`, and so is every sum and month count a tool needs: reconcile reads the documents itself and the interest tool counts months from dates. The tests pin the engine to published worked examples and to statute: the 12L zero-tax case, the 12,10,000 marginal-relief case, the 12,70,588 relief exhaustion point on both sides, the 13,25,000 total-income case that loses the rebate, the surcharge bands with the First Schedule exclusion of capital-gains income, all three old-regime age bands, and the 234A/234B/234C/HRA/80GG golden cases, plus the house-property, presumptive, loss set-off and tax summary cases.
+- **The LLM never does math.** Every rupee is computed by pure functions over the year's rule pack (`data/fy2025-26.json` by default), and so is every sum and month count a tool needs: reconcile reads the documents itself and the interest tool counts months from dates. The tests pin the engine to published worked examples and to statute: the 12L zero-tax case, the 12,10,000 marginal-relief case, the 12,70,588 relief exhaustion point on both sides, the 13,25,000 total-income case that loses the rebate, the surcharge bands with the First Schedule exclusion of capital-gains income, all three old-regime age bands, and the 234A/234B/234C/HRA/80GG golden cases, plus the house-property, presumptive, loss set-off and tax summary cases.
 - **The agent drives, the engine decides.** The interview sequencing is a prompt; every number and every form rule is deterministic code. Nothing is estimated.
 - **Year-parameterized.** Rules live in per-FY JSON packs. Tax year 2026-27 (Income-tax Act 2025 and Income-tax Rules 2026: Form 16 becomes Form No. 130 under Rule 215, the HRA metros become eight under Rule 279; Finance Act 2026: buyback reverts to capital gains) landed in 0.7.0 as `data/fy2026-27.json`, a new pack and not code changes. Rule 164(14) of the 2026 Rules keeps FY 2025-26 returns on that year's forms, so the default year is still 2025-26. A pack from before 1.6.0 no longer loads.
 - **Not tax advice.** Every tool that computes a rupee figure returns a `disclaimers` array and the fiscal year it applied; `compute_tax`, `compute_hra` and `list_tax_years` also return the exact `rulePackVersion`. Verify against the official utility before filing.
 
 ## Roadmap
+
+<details>
+<summary><b>What each version added, and what is next</b></summary>
 
 - [x] **v0.1** -- tax engine (both regimes + CG + surcharge + cess), regime comparison, advance tax, deduction checklist, 26AS text parser
 - [x] **v0.2** -- `parse_ais` (encrypted AIS JSON, on-device decrypt), `reconcile_documents` (the #1-notice-trigger checks), 234B/234C interest with golden-case tests, HRA + 80GG calculators, old-regime 87A semantics fix
@@ -222,6 +413,8 @@ The spec behind the picture is [`docs/diagrams/architecture.yaml`](docs/diagrams
 - [x] **v0.8** -- `check_return` (the portal's draft against the department's schema and rules), `parse_prefill`, `filing_pack`, `parse_form16`, `classify_capital_gains` for Groww and INDmoney ([#7](https://github.com/Sagargupta16/itr-agent/issues/7)), `build_schedule_fa` ([#5](https://github.com/Sagargupta16/itr-agent/issues/5)), the `portal_guide` prompt ([#6](https://github.com/Sagargupta16/itr-agent/issues/6)), rule pack 1.7.0, and the website
 - [ ] **Later** -- Zerodha and F&O reports ([#7](https://github.com/Sagargupta16/itr-agent/issues/7)), the AIS CSV export, mutual fund CAS via casparser
 
+</details>
+
 ## Development
 
 ```bash
@@ -233,6 +426,7 @@ pnpm validate      # docs/validation.md cases against the built server; --write 
 pnpm bundle        # build/itr-agent-<version>.mcpb, the Claude Desktop bundle
 pnpm site:build    # the website, into dist-site/
 node scripts/demo.mjs   # the README demo session
+python scripts/build_pictures.py   # the two README pictures in docs/readme/
 ```
 
 ## Contributing
