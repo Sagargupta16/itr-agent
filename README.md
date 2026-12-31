@@ -358,7 +358,7 @@ Honest boundaries, so you know before you rely on it. [`docs/v0.2-spec.md`](docs
 - **Transaction-date rules not yet split.** The engine applies each year's rates uniformly; the 23-Jul-2024 capital-gains rate flip and the 1-Oct-2024 buyback change matter for FY 2024-25 returns, which this pack does not cover.
 - **The encrypted AIS file is not a safe place to store your data.** Its password is your PAN plus your date of birth, stretched with only 1,000 PBKDF2-SHA256 iterations. Once someone knows your PAN, every plausible DOB can be tried in about 4 seconds single-threaded (measured on a laptop: 0.11 ms per key derivation over a ~36,600-date space). That is the portal's scheme, not this tool's choice, and nothing here can strengthen it -- treat a downloaded AIS export as effectively unencrypted and delete it when you are done.
 - **`parse_ais` decryption is unproven on a live export.** The AIS password scheme is reverse-engineered from open-source utilities and verified against this repo's synthetic round-trip, never against a file the portal actually produced. If it fails, the error tells you to pass `password` explicitly or use the portal's CSV export, and [an issue report](https://github.com/Sagargupta16/itr-agent/issues) with your download date helps fix it. Every other tool is unaffected.
-- **Not tax advice.** Complex cases belong with a CA. The tools that work out a figure or check a return say so in the result; the ones that only read a paper or list rules do not.
+- **Not tax advice.** Complex cases belong with a CA. The tools that work out a figure, check a return or list deductions say so in the result; the ones that only read a paper do not.
 
 ## Architecture
 
