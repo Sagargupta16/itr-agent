@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="676" viewBox="0 0 340 676" role="img" aria-labelledby="how-t how-d">
+<title id="how-t">Three sources, one worksheet, and you file</title>
+<desc id="how-d">On your computer, itr-agent fills one worksheet, line by line. From your answer: salary 9,00,000. From data/fy2025-26.json, the rules of the year: standard deduction 75,000, so total income is 8,25,000; tax by slab 22,500, rebate under s.87A 22,500, so the tax is 0. From your Form 26AS: three TDS rows of 30,000, of which only the one with status F (final) counts, not U (unmatched), P (provisional). The refund is Rs 30,000. itr-agent makes no network call. You file on incometax.gov.in yourself.</desc>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif;fill:#10181d}.m{font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace}.d{fill:#56636d}.a{fill:#2563eb}.b{font-weight:600}.t{font-size:14px}.s{font-size:11px}.n{font-size:11px}.r{font-size:12px}.k{font-size:12px}.z{font-size:13.5px}</style>
+<rect x="0.5" y="0.5" width="339" height="675" rx="14" fill="#f4f6f8" stroke="rgba(11,16,18,.16)"/>
+<rect x="8" y="8" width="324" height="566" rx="12" fill="#f4f6f8" stroke="rgba(11,16,18,.16)"/>
+<text class="t b" x="16" y="30">On your computer</text>
+<text class="s d" x="16" y="47">itr-agent makes no network call</text>
+<rect x="16" y="60" width="308" height="50" rx="9" fill="#ffffff" stroke="rgba(11,16,18,.16)"/>
+<rect x="16" y="118" width="308" height="106" rx="9" fill="#ffffff" stroke="rgba(11,16,18,.16)"/>
+<rect x="16" y="232" width="308" height="88" rx="9" fill="#ffffff" stroke="rgba(11,16,18,.16)"/>
+<rect x="16" y="328" width="308" height="238" rx="9" fill="#ffffff" stroke="rgba(11,16,18,.16)"/>
+<rect x="22" y="531" width="296" height="32" rx="6" fill="rgba(37,99,235,.09)" stroke="#2563eb" stroke-width="1.5"><animate attributeName="opacity" dur="14.4s" repeatCount="indefinite" keyTimes="0;0.0625;0.0833;0.0972;0.1181;1" values="1;1;0;0;1;1" calcMode="spline" keySplines="0 0 1 1;.3 .7 .2 1;0 0 1 1;.3 .7 .2 1;0 0 1 1"/><animate attributeName="x" dur="14.4s" repeatCount="indefinite" keyTimes="0;0.0833;0.084;0.1806;0.2222;0.4722;0.5139;0.6667;0.7083;1" values="22;22;16;16;16;16;16;16;22;22" calcMode="spline" keySplines="0 0 1 1;.3 .7 .2 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;.3 .7 .2 1;0 0 1 1"/><animate attributeName="y" dur="14.4s" repeatCount="indefinite" keyTimes="0;0.0833;0.084;0.1806;0.2222;0.4722;0.5139;0.6667;0.7083;1" values="531;531;60;60;118;118;232;232;531;531" calcMode="spline" keySplines="0 0 1 1;.3 .7 .2 1;0 0 1 1;.3 .7 .2 1;0 0 1 1;.3 .7 .2 1;0 0 1 1;.3 .7 .2 1;0 0 1 1"/><animate attributeName="width" dur="14.4s" repeatCount="indefinite" keyTimes="0;0.0833;0.084;0.1806;0.2222;0.4722;0.5139;0.6667;0.7083;1" values="296;296;308;308;308;308;308;308;296;296" calcMode="spline" keySplines="0 0 1 1;.3 .7 .2 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;.3 .7 .2 1;0 0 1 1"/><animate attributeName="height" dur="14.4s" repeatCount="indefinite" keyTimes="0;0.0833;0.084;0.1806;0.2222;0.4722;0.5139;0.6667;0.7083;1" values="32;32;50;50;106;106;88;88;32;32" calcMode="spline" keySplines="0 0 1 1;.3 .7 .2 1;0 0 1 1;.3 .7 .2 1;0 0 1 1;.3 .7 .2 1;0 0 1 1;.3 .7 .2 1;0 0 1 1"/></rect>
+<text class="k b" x="28" y="79"><tspan class="d">1</tspan><tspan class="" dx="7">Your answer</tspan></text>
+<text class="n d" x="312" y="79" text-anchor="end">in the chat</text>
+<text class="r" x="28" y="98">Salary of 9 lakh, new regime, filed in July</text>
+<text class="k b" x="28" y="137"><tspan class="d">2</tspan><tspan class="" dx="7">The rules of the year</tspan></text>
+<text class="n d" x="312" y="137" text-anchor="end">fy2025-26.json</text>
+<text class="n" x="28" y="156">standardDeduction</text>
+<text class="n" x="312" y="156" text-anchor="end">75,000</text>
+<text class="n" x="28" y="175">slabs</text>
+<text class="n" x="312" y="175" text-anchor="end">0, 5, 10% apply</text>
+<text class="n" x="28" y="194">rebate87A</text>
+<text class="n" x="312" y="194" text-anchor="end">up to 60,000</text>
+<text class="s d" x="28" y="213">One file for each tax year: 2025-26, 2026-27</text>
+<text class="k b" x="28" y="251"><tspan class="d">3</tspan><tspan class="" dx="7">Your Form 26AS</tspan></text>
+<text class="n d" x="312" y="251" text-anchor="end">26as.txt</text>
+<text class="n" x="28" y="270">30-Jun-2025</text>
+<text class="n" x="112" y="270">F final</text>
+<text class="n" x="288" y="270" text-anchor="end">30,000</text>
+<g opacity="1"><animate attributeName="opacity" dur="14.4s" repeatCount="indefinite" keyTimes="0;0.0625;0.0833;0.5417;0.5625;1" values="1;1;0;0;1;1" calcMode="spline" keySplines="0 0 1 1;.3 .7 .2 1;0 0 1 1;.3 .7 .2 1;0 0 1 1"/><path d="M301 266l3.6 3.8 7-8" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text class="n" x="28" y="289">30-Sep-2025</text>
+<text class="n" x="112" y="289">U unmatched</text>
+<text class="n" x="288" y="289" text-anchor="end">30,000</text>
+<g opacity="1"><animate attributeName="opacity" dur="14.4s" repeatCount="indefinite" keyTimes="0;0.0625;0.0833;0.566;0.5868;1" values="1;1;0;0;1;1" calcMode="spline" keySplines="0 0 1 1;.3 .7 .2 1;0 0 1 1;.3 .7 .2 1;0 0 1 1"/><path d="M302 281l8 8m0-8l-8 8" fill="none" stroke="#b91c1c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text class="n" x="28" y="308">31-Dec-2025</text>
+<text class="n" x="112" y="308">P provisional</text>
+<text class="n" x="288" y="308" text-anchor="end">30,000</text>
+<g opacity="1"><animate attributeName="opacity" dur="14.4s" repeatCount="indefinite" keyTimes="0;0.0625;0.0833;0.5903;0.6111;1" values="1;1;0;0;1;1" calcMode="spline" keySplines="0 0 1 1;.3 .7 .2 1;0 0 1 1;.3 .7 .2 1;0 0 1 1"/><path d="M302 300l8 8m0-8l-8 8" fill="none" stroke="#b91c1c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path d="M16 360.5h308" fill="none" stroke="rgba(11,16,18,.16)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="m k b" x="28" y="349">tax_summary</text>
+<text class="s d" x="312" y="349" text-anchor="end">code does the math, not the model</text>
+<text class="k" x="28" y="378">Salary</text>
+<g opacity="1"><animate attributeName="opacity" dur="14.4s" repeatCount="indefinite" keyTimes="0;0.0625;0.0833;0.1458;0.1667;1" values="1;1;0;0;1;1" calcMode="spline" keySplines="0 0 1 1;.3 .7 .2 1;0 0 1 1;.3 .7 .2 1;0 0 1 1"/><text class="m n" x="312" y="378" text-anchor="end">9,00,000</text></g>
+<text class="k" x="28" y="402">Standard deduction</text>
+<g opacity="1"><animate attributeName="opacity" dur="14.4s" repeatCount="indefinite" keyTimes="0;0.0625;0.0833;0.25;0.2708;1" values="1;1;0;0;1;1" calcMode="spline" keySplines="0 0 1 1;.3 .7 .2 1;0 0 1 1;.3 .7 .2 1;0 0 1 1"/><text class="m n" x="312" y="402" text-anchor="end">-75,000</text></g>
+<text class="k b" x="28" y="426">Total income</text>
+<g opacity="1"><animate attributeName="opacity" dur="14.4s" repeatCount="indefinite" keyTimes="0;0.0625;0.0833;0.2986;0.3194;1" values="1;1;0;0;1;1" calcMode="spline" keySplines="0 0 1 1;.3 .7 .2 1;0 0 1 1;.3 .7 .2 1;0 0 1 1"/><text class="m n b" x="312" y="426" text-anchor="end">8,25,000</text></g>
+<path d="M238 410.5h74" fill="none" stroke="rgba(11,16,18,.16)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="k" x="28" y="450">Tax by slab</text>
+<g opacity="1"><animate attributeName="opacity" dur="14.4s" repeatCount="indefinite" keyTimes="0;0.0625;0.0833;0.3403;0.3611;1" values="1;1;0;0;1;1" calcMode="spline" keySplines="0 0 1 1;.3 .7 .2 1;0 0 1 1;.3 .7 .2 1;0 0 1 1"/><text class="m n" x="312" y="450" text-anchor="end">22,500</text></g>
+<text class="k" x="28" y="474">Rebate, s.87A</text>
+<g opacity="1"><animate attributeName="opacity" dur="14.4s" repeatCount="indefinite" keyTimes="0;0.0625;0.0833;0.3819;0.4028;1" values="1;1;0;0;1;1" calcMode="spline" keySplines="0 0 1 1;.3 .7 .2 1;0 0 1 1;.3 .7 .2 1;0 0 1 1"/><text class="m n" x="312" y="474" text-anchor="end">-22,500</text></g>
+<text class="k b" x="28" y="498">Tax, cess included</text>
+<g opacity="1"><animate attributeName="opacity" dur="14.4s" repeatCount="indefinite" keyTimes="0;0.0625;0.0833;0.4306;0.4514;1" values="1;1;0;0;1;1" calcMode="spline" keySplines="0 0 1 1;.3 .7 .2 1;0 0 1 1;.3 .7 .2 1;0 0 1 1"/><text class="m n b" x="312" y="498" text-anchor="end">0</text></g>
+<path d="M238 482.5h74" fill="none" stroke="rgba(11,16,18,.16)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="k" x="28" y="522">TDS you can claim</text>
+<g opacity="1"><animate attributeName="opacity" dur="14.4s" repeatCount="indefinite" keyTimes="0;0.0625;0.0833;0.625;0.6458;1" values="1;1;0;0;1;1" calcMode="spline" keySplines="0 0 1 1;.3 .7 .2 1;0 0 1 1;.3 .7 .2 1;0 0 1 1"/><text class="m n" x="312" y="522" text-anchor="end">-30,000</text></g>
+<text class="z b" x="28" y="552">Refund</text>
+<g opacity="1"><animate attributeName="opacity" dur="14.4s" repeatCount="indefinite" keyTimes="0;0.0625;0.0833;0.6875;0.7083;1" values="1;1;0;0;1;1" calcMode="spline" keySplines="0 0 1 1;.3 .7 .2 1;0 0 1 1;.3 .7 .2 1;0 0 1 1"/><text class="m z b" x="312" y="552" text-anchor="end">Rs 30,000</text></g>
+<rect x="8" y="602" width="324" height="66" rx="12" fill="none" stroke="#56636d" stroke-dasharray="4 5"/>
+<g opacity="1"><animate attributeName="opacity" dur="14.4s" repeatCount="indefinite" keyTimes="0;0.0625;0.0833;0.7569;0.7778;1" values="1;1;0;0;1;1" calcMode="spline" keySplines="0 0 1 1;.3 .7 .2 1;0 0 1 1;.3 .7 .2 1;0 0 1 1"/><path d="M170 579V596m-4.5 -5l4.5 5 4.5 -5" fill="none" stroke="#56636d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text class="t b" x="16" y="624">incometax.gov.in</text>
+<text class="s d" x="16" y="643">You file there yourself. itr-agent never</text>
+<text class="s d" x="16" y="657">signs in, pays or submits.</text>
+</svg>
