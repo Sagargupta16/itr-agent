@@ -3,6 +3,24 @@
 All notable changes to this project will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.8.1] - 2027-01-01
+
+Fixes only. No tool, input, output field or computed figure changes.
+
+### Fixed
+
+- `check_return` answers at once on a return with an overlong bank account number, loan account number or e-mail address, and lists the field as longer than allowed. Before, such a value could keep the server busy without end, because four patterns in the department's schemas backtrack. The check now uses short patterns that accept exactly the same values; the vendored schemas are unchanged
+- `parse_form26as` no longer stalls on a very long blank line in the text export
+
+### Security
+
+- `parse_form26as` masks every PAN in its text output, also one inside a deductor's name. Before, only the taxpayer's PAN from the header was masked there
+- The text output of every document tool also masks a PAN that follows a line break or an underscore. `structuredContent` still carries the full document, as documented
+
+### Changed
+
+- The workflows pin `pnpm/action-setup` to a commit
+
 ## [0.8.0] - 2026-12-30
 
 Six new tools that read the papers a taxpayer has and check the return before it is submitted, a second prompt, and a website. Nothing signs in to the portal, types into it or submits. Computed tax for every earlier input is unchanged: all 66 validation figures still match.

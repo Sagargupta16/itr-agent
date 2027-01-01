@@ -1398,22 +1398,22 @@ function fail(message: string) {
 }
 
 /** Mask a PAN as ABCXXXXXXF: first three and last character kept, six X's in
- * between so the masked string stays 10 characters like the original. Both
- * parsers use this so the text mirrors agree. */
+ * between so the masked string stays 10 characters like the original. */
 function maskPan(pan: string): string {
   return `${pan.slice(0, 3)}XXXXXX${pan.slice(-1)}`;
 }
 
 /** A parsed document: every PAN is masked in the text copy and kept in
  * structuredContent, where later tools need it. Case-insensitive, because a
- * parser keeps whatever case the file carries. */
+ * parser keeps whatever case the file carries. In JSON a line break is `\n`, so
+ * the letter before a PAN that starts a line is not part of it. */
 function okDocument(parsed: unknown) {
   return {
     content: [
       {
         type: "text" as const,
         text: JSON.stringify(parsed).replace(
-          /\b([A-Za-z]{5}\d{4}[A-Za-z])\b/g,
+          /(?<=[^A-Za-z0-9]|\\[nrt])[A-Za-z]{5}\d{4}[A-Za-z](?![A-Za-z0-9])/g,
           (pan) => maskPan(pan),
         ),
       },
@@ -1699,16 +1699,7 @@ export function createServer(): McpServer {
     async (args) => {
       const loaded = await load26AS(args.path);
       if ("error" in loaded) return fail(loaded.error);
-      const parsed = loaded.parsed;
-      // PII hygiene: mask PAN in the text mirror; keep it structured.
-      const masked = {
-        ...parsed,
-        pan: parsed.pan ? maskPan(parsed.pan) : null,
-      };
-      return {
-        content: [{ type: "text" as const, text: JSON.stringify(masked) }],
-        structuredContent: parsed as unknown as Record<string, unknown>,
-      };
+      return okDocument(loaded.parsed);
     },
   );
 

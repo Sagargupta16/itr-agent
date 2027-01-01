@@ -107,7 +107,7 @@ function isSectionField(field: string): boolean {
  * Part X defaults. Older statements used letters A-H. A deductor context must
  * not survive a part change, and TCS collectors (who DO carry TANs) must land
  * in a different bucket from TDS deductors. */
-const PART_HEADER_RE = /^\s*\^?\s*PART[\s^-]*(?:([IVX]+)|([A-H]))\b/i;
+const PART_HEADER_RE = /^\s*(?:\^\s*)?PART[\s^-]*(?:([IVX]+)|([A-H]))\b/i;
 
 /** TCS sections all begin 206C (206CA ... 206CR). Used as the TCS signal
  * regardless of which part the row was found in, because legacy statements

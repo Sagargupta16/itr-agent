@@ -1348,6 +1348,33 @@ describe("files that are not a return this tool can check", () => {
     expect(parseItrJson(`\uFEFF${itr1().text()}`).form).toBe("ITR-1");
   });
 
+  // 22 digits took 4 s with the schema's own account-number pattern, and each
+  // further digit more than doubled it. The e-mail pattern was cubic.
+  it.each([
+    [1, "PersonalInfo", "Refund"],
+    [2, "PartA_GEN1.PersonalInfo", "PartB_TTI.Refund"],
+    [3, "PartA_GEN1.PersonalInfo", "PartB_TTI.Refund"],
+    [4, "PersonalInfo", "Refund"],
+  ] as const)(
+    "checks an overlong value in ITR-%i at once",
+    (form, person, refund) => {
+      const account = `${refund}.BankAccountDtls.AddtnlBankDetails[0].BankAccountNo`;
+      const long = "a".repeat(1200);
+      const d = new Draft(form)
+        .put(`${person}.Address.EmailAddress`, `${long}@${long}`)
+        .put(account, "9".repeat(22));
+      const started = performance.now();
+      const r = d.check();
+      expect(performance.now() - started).toBeLessThan(1000);
+      expect(r.schema.invalid).toContainEqual(
+        expect.objectContaining({
+          path: `ITR.ITR${form}.${account}`,
+          keyword: "maxLength",
+        }),
+      );
+    },
+  );
+
   it("survives a return whose schedules have the wrong shape", () => {
     const d = itr3()
       .put("ScheduleIT", "x")

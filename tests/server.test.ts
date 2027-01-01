@@ -194,6 +194,9 @@ describe("itr-agent server", () => {
         "PART I - Details of Tax Deducted at Source",
         "1^ABCD12345E^ACME LTD^",
         "^^^192^31-Mar-2026^F^500000.00^50000.00^50000.00^",
+        // A name that carries a PAN is masked like the header's.
+        "2^ABCD12346E^RENT OF ZZZPZ9876L^",
+        "^^^194I^31-Mar-2026^F^0.00^0.00^0.00^",
       ].join("\n"),
       "utf8",
     );
@@ -215,6 +218,7 @@ describe("itr-agent server", () => {
         : "";
       expect(text).toContain("ABCXXXXXXF");
       expect(text).not.toContain("ABCDE1234F");
+      expect(text).toContain("RENT OF ZZZXXXXXXL");
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -315,7 +319,8 @@ describe("itr-agent server", () => {
                       "2026-03-31",
                       // Lower case on purpose: the parser does not normalize
                       // case, so an uppercase-only mask would leak this one.
-                      "reported against zzzzz9999z",
+                      // The others sit after a line break and an underscore.
+                      "reported against zzzzz9999z\nYYYPY8888Y 26QB_XXXPX7777X",
                     ],
                   ],
                 },
@@ -365,6 +370,7 @@ describe("itr-agent server", () => {
       expect(text).not.toContain("ABCDE1234F");
       expect(text).toContain("zzzXXXXXXz");
       expect(text).not.toContain("zzzzz9999z");
+      expect(text).toContain("YYYXXXXXXY 26QB_XXXXXXXXXX");
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
