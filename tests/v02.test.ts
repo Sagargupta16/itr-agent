@@ -612,6 +612,13 @@ describe("parseForm26AS", () => {
     "Permanent Account Number (PAN): ABCDE1234F   Assessment Year: 2026-27",
   ];
 
+  it("reads a long blank line in linear time", () => {
+    const started = performance.now();
+    parseForm26AS([...header, `${" ".repeat(200_000)}x`].join("\n"));
+    // 12 s when the part-header pattern backtracked, about 1 ms now.
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+
   it("separates Part VI TCS rows (206C*) from TDS and totals them apart", () => {
     const r = parseForm26AS(
       [

@@ -164,6 +164,23 @@ function schemaDir(assessmentYear: string): string {
   );
 }
 
+/** Schema patterns that take exponential (account and loan numbers) or cubic
+ * (e-mail) time on a long value: 30 digits as a bank account number did
+ * not finish. The validator does not anchor a pattern, so each of these accepts
+ * exactly the values its short form accepts. */
+const SHORT_PATTERNS = new Map([
+  [
+    String.raw`[a-zA-Z0-9]([/-]?(((\d*[1-9]\d*)*[a-zA-Z/-])|(\d*[1-9]\d*[a-zA-Z]*))+)*[0-9]*`,
+    "[a-zA-Z0-9]",
+  ],
+  [
+    String.raw`([\.a-zA-Z0-9_\-])+@([a-zA-Z0-9_\-])+(([a-zA-Z0-9_\-])*\.([a-zA-Z0-9_\-])+)+`,
+    String.raw`[\.a-zA-Z0-9_\-]@[a-zA-Z0-9_\-]+\.[a-zA-Z0-9_\-]`,
+  ],
+  [".*[1-9].*", "[1-9]"],
+  [".*[0-9]", "[0-9]"],
+]);
+
 const validators = new Map<ItrForm, Validator>();
 let sources: SchemaSources | undefined;
 
@@ -178,7 +195,9 @@ function validatorFor(form: ItrForm, assessmentYear: string): Validator {
   const cached = validators.get(form);
   if (cached) return cached;
   const file = join(schemaDir(assessmentYear), `${form.toLowerCase()}.json`);
-  const schema = JSON.parse(readFileSync(file, "utf8")) as Schema;
+  const schema = JSON.parse(readFileSync(file, "utf8"), (key, value) =>
+    key === "pattern" ? (SHORT_PATTERNS.get(value) ?? value) : value,
+  ) as Schema;
   const validator = new Validator(schema, "4", false);
   validators.set(form, validator);
   return validator;
