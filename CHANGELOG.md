@@ -15,7 +15,7 @@ Fixes only. No tool, input, output field or computed figure changes.
 ### Security
 
 - `parse_form26as` masks every PAN in its text output, also one inside a deductor's name. Before, only the taxpayer's PAN from the header was masked there
-- The text output of every document tool also masks a PAN that follows a line break or an underscore. `structuredContent` still carries the full document, as documented
+- The text output of every document tool also masks a PAN that follows a line break, a page break or an underscore. `structuredContent` still carries the full document, as documented
 
 ### Changed
 

@@ -1413,7 +1413,7 @@ function okDocument(parsed: unknown) {
       {
         type: "text" as const,
         text: JSON.stringify(parsed).replace(
-          /(?<=[^A-Za-z0-9]|\\[nrt])[A-Za-z]{5}\d{4}[A-Za-z](?![A-Za-z0-9])/g,
+          /(?<=[^A-Za-z0-9]|\\(?:[nrtbf]|u[0-9a-f]{4}))[A-Za-z]{5}\d{4}[A-Za-z](?![A-Za-z0-9])/g,
           (pan) => maskPan(pan),
         ),
       },
