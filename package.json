@@ -60,6 +60,7 @@
     "@fontsource-variable/inter": "^6.0.1",
     "@modelcontextprotocol/client": "^2.4.0",
     "@types/node": "^26.6.5",
+    "fast-check": "^5.0.1",
     "pdf-lib": "^1.17.1",
     "tsup": "^9.0.0",
     "typescript": "^7.0.2",
