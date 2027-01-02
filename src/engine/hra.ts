@@ -133,12 +133,6 @@ export function computeHra(
       `periods cover ${totalMonths} months, not 12 -- HRA is exempt only for months in which rent was actually paid, so check for a gap or an overlap`,
     );
   }
-  const waiver = hra.warnings.receiptWaiverHraPerMonth;
-  if (results.some((r) => r.months > 0 && r.hraReceived / r.months > waiver)) {
-    warnings.push(
-      `HRA above Rs ${waiver}/month in at least one period -- rent receipts are required (the no-receipt concession stops at Rs ${waiver}/month)`,
-    );
-  }
 
   return {
     fy: pack.fy,
@@ -151,6 +145,7 @@ export function computeHra(
       `metro list FY ${pack.fy}: ${hra.metroCities.join(", ")} only`,
       "salary = basic + DA (retirement-forming) + fixed-% turnover commission, on due basis",
       `${totalMonths} months covered across ${periods.length} period(s)`,
+      `keep rent receipts and proof of payment whatever the amount: an employer must ask for evidence once rent passes Rs ${hra.warnings.landlordPanRentPerYear} a year (CBDT Circular 24/2022, para 4.7.4), and the waiver for HRA up to Rs 3,000 a month is in no CBDT salary circular after FY 2017-18`,
     ],
   };
 }

@@ -1,6 +1,6 @@
 {
   "checked": "2027-01-02",
-  "note": "The official documents the rule packs and the return check rest on. The return schemas have their own list in schemas/ay2026-27/sources.json. sha256 is of the file as published; byHand marks a site that refuses scripts, so its file is saved from a browser.",
+  "note": "The official documents the rule packs and the return check rest on. The return schemas have their own list in schemas/ay2026-27/sources.json. sha256 is of the file as published; byHand marks a site that refuses scripts, so its file is saved from a browser, and the copy on disk may be a smaller one.",
   "documents": [
     {
       "id": "income-tax-act-1961",
@@ -9,6 +9,7 @@
       "date": "2026-06-18",
       "url": "https://www.incometaxindia.gov.in/documents/20117/43006/Income-tax-Act-1961_2026_2026-06-18_02-47-37_b9326c_en.pdf/f596386d-b8fa-4fdf-2618-77d628ee2200?version=2.0&t=1790278667327",
       "settles": "Every section number, rate, limit and due date of the FY 2025-26 rule pack",
+      "sha256": "73d264fd05bc3b19ee003f399aeb50faf7ea36a42f345fa94ebb9b3a2ad0cb93",
       "byHand": true
     },
     {
@@ -19,6 +20,7 @@
       "url": "https://www.incometaxindia.gov.in/documents/20117/1842422/Income-tax-Rules-1962_2026-04-01_05-44-55_6f86ac_en.pdf/912570c2-a404-2a4c-ac17-e93ea54d2602?version=11.0&t=1775132171126",
       "page": "https://www.incometaxindia.gov.in/income-tax-rules",
       "settles": "HRA cities and shares (Rule 2A), interest rounding (Rule 119A), landlord PAN above Rs 1,00,000 of rent (Rule 26C), who may use each return form (Rule 12)",
+      "sha256": "e5ef4405ccb7feb490c6c4ceab16acbd3a307f38ef99a7a32dc57fb7c82115b3",
       "byHand": true
     },
     {
@@ -28,6 +30,7 @@
       "date": "2026-08-25",
       "url": "https://www.incometaxindia.gov.in/documents/20117/43006/Income-tax-Act-2025_2026_2026-08-25_10-41-45_a1d3cd_en.pdf/b6240d88-c54c-d2b6-04ee-5703d0bcde4f?version=7.0&t=1790368852254",
       "settles": "The tax year 2026-27 rule pack and its map from 1961 section numbers",
+      "sha256": "ee2a32197b8935636c97efbbbf6fc198b3d30a5694bc9ce2c28c6764fa65ab7f",
       "byHand": true
     },
     {
@@ -37,6 +40,7 @@
       "date": "2026-10-23",
       "url": "https://www.incometaxindia.gov.in/documents/20117/1842422/Income-tax-Rules-2026_2026-10-23_11-50-47_59f727_en.pdf/8ac93e46-ac4f-367a-b5fe-6b1f21169f26?version=12.0&t=1793359715175",
       "settles": "HRA cities (Rule 279), who may use each return form (Rule 164), interest rounding (Rule 269), Form Nos. 130, 124, 31 and 168",
+      "sha256": "b28c22d596ccc05547eab67c817c8dde187de465f68dc120b8cd0795a67d7b1f",
       "byHand": true
     },
     {
@@ -164,6 +168,39 @@
       "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-09/Circular-7-2026.pdf",
       "settles": "Return due date 21 November 2026 and audit report 21 October 2026 for audit cases",
       "sha256": "62e34ef5e8c82fcd12342cfd0aa28ed723aa90a141620117dff7017962ab2cda"
+    },
+    {
+      "id": "circular-3-2025",
+      "title": "CBDT Circular 3/2025: tax deduction from salaries",
+      "covers": "FY 2024-25, the newest circular on salaries",
+      "date": "2025-02-20",
+      "url": "https://www.incometaxindia.gov.in/documents/d/guest/circular-no-03-2025-pdf",
+      "page": "https://www.incometaxindia.gov.in/circulars",
+      "settles": "That Circular 24/2022 still applies where no Finance Act since changed it",
+      "sha256": "c69e098e34a32236d035bfcf093ef55f766407bc41c0c74e0f7cd97cdd2e4c09",
+      "byHand": true
+    },
+    {
+      "id": "circular-24-2022",
+      "title": "CBDT Circular 24/2022: tax deduction from salaries",
+      "covers": "FY 2022-23, and later where unchanged",
+      "date": "2022-12-07",
+      "url": "https://www.incometaxindia.gov.in/documents/d/guest/circular-24-2022-pdf",
+      "page": "https://www.incometaxindia.gov.in/circulars",
+      "settles": "What an employer collects for an HRA claim once rent passes Rs 1,00,000 a year (paras 4.7.4 and 8); the Rs 3,000 receipt waiver is no longer in it",
+      "sha256": "0d409eb89db250371712acf4591f599527b95005d98f187fb1d0daaa6ed3ec69",
+      "byHand": true
+    },
+    {
+      "id": "circular-29-2017",
+      "title": "CBDT Circular 29/2017: tax deduction from salaries",
+      "covers": "FY 2017-18",
+      "date": "2017-12-05",
+      "url": "https://www.incometaxindia.gov.in/documents/d/guest/circular29_2017-pdf",
+      "page": "https://www.incometaxindia.gov.in/circulars",
+      "settles": "The last time receipts were waived for HRA up to Rs 3,000 a month, for the employer's TDS only (para 5.3.9)",
+      "sha256": "44e3ec0837e6adb08e17ee6094d917aa3f0235f489fa83eb7b9729550728c461",
+      "byHand": true
     },
     {
       "id": "finance-bill-2026",

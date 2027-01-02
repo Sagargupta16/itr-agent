@@ -347,19 +347,23 @@ It is not a comparison with the e-Filing portal's own calculator, which refuses 
 
 [`data/official-sources.json`](data/official-sources.json) lists the official documents the figures rest on: the Income-tax Acts of 1961 and 2025, the Income-tax Rules of 1962 and 2026, the notified return forms, the CBDT validation rules and circulars. Each has its date, its link and what it settles, and `list_tax_years` returns the list with `documents: true`. Last checked against the official sites: 2 January 2027.
 
-To have them all on your own disk, run this in a clone:
+To have them all on your own disk and search them, run this in a clone:
 
 ```bash
 pnpm official-docs
+pnpm official-docs:search 87A                     # where a section or rule starts, and where it is named
+pnpm official-docs:search house rent allowance    # words, with the document and the page
 ```
 
-It saves each document in `official-docs/` with its text beside it, ready to search, and says which ones changed, which return files are new on the portal and which notices came out since the last check. Four of them (the two Acts and the two sets of Rules) sit on a site that refuses scripts: the command prints the link and the file name to save them under, and the next run adds their text. It does not compare those four.
+The first command saves each document in `official-docs/` with its text beside it, and says which ones changed, which return files are new on the portal and which notices came out since the last check. Seven of them (the two Acts, the two sets of Rules and the three circulars on salaries) sit on a site that refuses scripts: it prints the link and the file name to save them under, and the next run adds their text.
+
+The Acts and the Rules come as 473 MB, because every page carries its own copy of the watermark, the logo and the fonts. `uv run scripts/shrink_official_docs.py` stores each of those once, which leaves 23 MB, and replaces a file only when all its pages have the same text and look the same.
 
 ## Scope and limitations
 
 Honest boundaries, so you know before you rely on it. [`docs/v0.2-spec.md`](docs/v0.2-spec.md) carries the statutory citations behind each rule, the per-section implementation status, and the register of claims that were researched and refuted.
 
-- **Resident individuals, FY 2025-26 (AY 2026-27, the default) and tax year 2026-27.** The 2026-27 pack takes the 2025-26 figures except the HRA metros, the due dates and the form names. The ITR-1/ITR-4 income cap, the Schedule AL threshold, the agricultural income cap, the HRA rent-receipt waiver, the reconcile tolerances and the 26AS section map are carried from 2025-26 until the tax year 2026-27 return forms are notified; the last entry in the pack's `sources` says so. Its notes cite 1961 Act section numbers, and the map to the Income-tax Act 2025 is in `list_tax_years`. NRI/RNOR computation differs (the form recommendation accounts for residency, the tax engine assumes resident).
+- **Resident individuals, FY 2025-26 (AY 2026-27, the default) and tax year 2026-27.** The 2026-27 pack takes the 2025-26 figures except the HRA metros, the due dates and the form names. The ITR-1/ITR-4 income cap, the Schedule AL threshold, the agricultural income cap, the reconcile tolerances and the 26AS section map are carried from 2025-26 until the tax year 2026-27 return forms are notified; the last entry in the pack's `sources` says so. Its notes cite 1961 Act section numbers, and the map to the Income-tax Act 2025 is in `list_tax_years`. NRI/RNOR computation differs (the form recommendation accounts for residency, the tax engine assumes resident).
 - **No filing.** There is no public API to submit an ITR; only you or an authorized ERI can file. The agent prepares and verifies everything, then hands over.
 - **You supply the income figures.** `compute_tax` computes tax on the heads you give it: salary, other income, 111A STCG, 112A LTCG, house property (per house as `houses`, which it works out itself, or as a single loss figure with `housePropertyType` saying whether the house is self-occupied or let out), presumptive business income (`presumptiveBusiness`: 44AD, 44ADA, 44AE), employer NPS under 80CCD(2), and old-regime deductions as a single total. It does not compute tax on other capital-gains heads (112 debt/property, 115BBH crypto; `classify_capital_gains` totals the slab-rate gains under 50AA, which go in as other income) or a business P&L outside the presumptive schemes -- work those out separately, or with `list_deductions` for the Chapter VI-A caps, and pass the totals in.
 - **s.87A under the new regime tests total income.** The statute's first proviso says "total income" and this engine follows it, so 12 lakh of salary plus any equity gains loses the Rs 60,000 rebate. Some practitioners read the threshold as slab-rate income only; `compute_tax` says which reading it applied whenever gains are present, and the rule pack can encode the other one (`thresholdBasis: "normalIncome"`).

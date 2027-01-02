@@ -3,6 +3,24 @@
 All notable changes to this project will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.8.4] - 2027-01-02
+
+No computed tax changes.
+
+### Fixed
+
+- `compute_hra` no longer says that rent receipts are needed only above Rs 3,000 a month of HRA. That waiver was last in CBDT Circular 29/2017 (FY 2017-18, para 5.3.9), for the employer's TDS only; the circulars on salaries since then, 1/2019 to 3/2025, leave it out. Every result now notes to keep receipts whatever the amount, and that an employer must ask for evidence once rent passes Rs 1,00,000 a year (Circular 24/2022, para 4.7.4). **Rule pack 1.7.2** drops `hra.warnings.receiptWaiverHraPerMonth` from both years
+
+### Added
+
+- `pnpm official-docs:search`: finds a section, a rule or words in the saved official documents, with the document and the page
+- `scripts/shrink_official_docs.py`: takes the saved Acts and Rules from 473 MB to 23 MB. Each page carried its own copy of the watermark, the logo and the fonts; they are stored once, and a file is replaced only when all its pages have the same text and look the same
+- `data/official-sources.json`: CBDT Circulars 29/2017, 24/2022 and 3/2025 on tax deduction from salaries, and the fingerprints of the Acts and the Rules as published
+
+### Changed
+
+- `pnpm official-docs` leaves the page headers and footers out of the texts, and no longer saves a second copy of the return schemas that `data/schemas/` holds
+
 ## [0.8.3] - 2027-01-02
 
 The figures, dates, form names and section numbers in the rule packs were read again on 2 January 2027 against the official documents, now listed in `data/official-sources.json`. No rate, slab or limit was wrong; one due date had been extended and some citations were out of date. One figure was not found in an official document: the Rs 3,000 a month of HRA up to which no rent receipt is asked. No computed tax changes, and all 66 validation figures still match.

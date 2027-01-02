@@ -1,7 +1,7 @@
 {
 	"fy": "2026-27",
 	"ay": "2027-28",
-	"rulePackVersion": "1.7.1",
+	"rulePackVersion": "1.7.2",
 	"sources": [
 		"Income-tax Act, 2025 (30 of 2025) as amended by the Finance Act 2026, in force from 1 April 2026; tax year 2026-27 is the first tax year under it. Text read from incometaxindia.gov.in (income_tax_act_2025_as_amended_by_fa_act_2026-pdf) on 2026-11-13",
 		"Income-tax Rules, 2026 (G.S.R. 198(E), 20 March 2026), in force from 1 April 2026",
@@ -18,7 +18,7 @@
 		"Income-tax Act 2025 s.403 and s.404 (advance tax where the liability is Rs 10,000 or more), s.408 (15/45/75/100% by 15 June, 15 September, 15 December and 15 March; presumptive business or profession, Sl. No. 1 or 3 of the s.58(2) Table, in one instalment by 15 March) and ss.423 to 425 (interest for late return, shortfall below 90% of assessed tax and deferment of instalments, 1% a month, with the 12% and 36% safe harbours)",
 		"Income-tax Rules 2026 Rule 269 (interest: part month counts as a full month, principal floored to Rs 100) and Income-tax Act 2025 s.516 (total income and tax payable rounded to the nearest Rs 10)",
 		"Income-tax Rules 2026 Rule 279(1)(c) Table (HRA exemption 50% of salary in Mumbai, Kolkata, Delhi, Chennai, Hyderabad, Pune, Ahmedabad and Bengaluru, 40% elsewhere), Rule 205 (Form No. 124, landlord PAN above Rs 1,00,000 of rent), Rule 215 (Form No. 130 salary certificate) and Rule 65 (Form No. 31 for the s.134 rent deduction)",
-		"Carried from tax year 2025-26 pending the tax year 2026-27 return forms, which are not yet notified: itrEligibility (simple-form income cap, Schedule AL threshold, agricultural income cap), the HRA rent-receipt waiver of Rs 3,000 a month, the reconcile tolerances and tdsSectionToHead (26AS section codes; the Income-tax Act 2025 moved salary TDS to s.392 and the rest to the s.393 tables, and its successor to Form 26AS and the AIS, Form No. 168 under Rule 245, has no text-export layout that was found)"
+		"Carried from tax year 2025-26 pending the tax year 2026-27 return forms, which are not yet notified: itrEligibility (simple-form income cap, Schedule AL threshold, agricultural income cap), the reconcile tolerances and tdsSectionToHead (26AS section codes; the Income-tax Act 2025 moved salary TDS to s.392 and the rest to the s.393 tables, and its successor to Form 26AS and the AIS, Form No. 168 under Rule 245, has no text-export layout that was found)"
 	],
 	"statute": {
 		"act": "Income-tax Act, 2025",
@@ -306,8 +306,7 @@
 		"rentExcessOfSalaryPct": 0.1,
 		"regimes": ["old"],
 		"warnings": {
-			"landlordPanRentPerYear": 100000,
-			"receiptWaiverHraPerMonth": 3000
+			"landlordPanRentPerYear": 100000
 		}
 	},
 	"deduction80GG": {
