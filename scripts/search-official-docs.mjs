@@ -50,11 +50,11 @@ const printed = (word) =>
   `(?<!\\w)${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/-/g, "-\\s*")}`;
 
 /** A section or rule: where it starts, with its title, then where it is named.
- * 87A is not 187A or 87AB, and not note 87a. */
+ * 87A is not 187A or 87AB, and not a footnote ("87. Sub. for"). */
 function bySection(number) {
   const whole = `${printed(number.toUpperCase())}(?!\\w)`;
   const start = new RegExp(
-    `^(?:.*\\n)?\\[*${whole}\\. (?!(?:Substituted|Inserted|Omitted) by)`,
+    `^(?:.*\\n)?\\[*${whole}\\.(?: |(?=[A-Z][a-z]))(?!(?:Subs?|Substituted|Ins|Inserted|Omitted)\\b)`,
     "m",
   );
   return (page) => {
