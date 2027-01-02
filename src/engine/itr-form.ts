@@ -140,12 +140,10 @@ export function recommendItrForm(
       "only ordinarily-resident individuals may file ITR-1/ITR-4 (NRI/RNOR excluded)",
     );
   // CBDT rules 117 (ITR-1) and 267 (ITR-4) leave the s.112A gain out of this
-  // limit, and total income is the figure s.288A has rounded.
-  const totalIncome = roundToNearest(
-    input.totalIncome,
-    pack.rounding.income288A,
-  );
-  if (totalIncome - input.ltcg112A > caps.simpleFormIncomeCap)
+  // limit. It comes off before the s.288A rounding, so that its own rounding
+  // never counts as income.
+  const rounded = (n: number) => roundToNearest(n, pack.rounding.income288A);
+  if (rounded(input.totalIncome - input.ltcg112A) > caps.simpleFormIncomeCap)
     simpleFormBlocks.push(
       `total income without the 112A gain exceeds ${lakh(caps.simpleFormIncomeCap)}`,
     );
@@ -314,6 +312,11 @@ export function recommendItrForm(
     notes.push(
       `LTCG under 112A up to Rs ${caps.ltcg112ASimpleFormCap.toLocaleString("en-IN")} is reportable in ITR-1/ITR-4 since AY 2025-26 (earlier it forced ITR-2).`,
     );
+    if (rounded(input.totalIncome) > caps.simpleFormIncomeCap) {
+      notes.push(
+        `Total income with the 112A gain is above ${lakh(caps.simpleFormIncomeCap)}. The CBDT validation rules for AY 2026-27 leave the gain out of the ITR-1/ITR-4 limit, so ${recommended} passes them. The Income-tax Rules (Rule 12(1) of 1962, Rule 164 of 2026) state the limit without that exception; ${recommended === "ITR-1" ? "ITR-2" : "ITR-3"} is open to you in any case.`,
+      );
+    }
   }
 
   const nonAuditKey =

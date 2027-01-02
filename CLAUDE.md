@@ -41,6 +41,7 @@ Engine:
 - A house-property loss needs its type. Self-occupied: the loss is the s.24(b) interest, capped in the old regime, nil in the new, and the excess is never carried forward. Let-out: no cap, set off to the s.71(3A) limit, the rest carried forward.
 - `houses` is worked out per regime and reaches `compute_tax` as `letOut`, because the s.24(b) caps are already applied and `selfOccupied` would cap it twice.
 - Deadlines `itr3_4_nonAudit` 2026-08-31, `revised` 2027-03-31 (Finance Act 2026) and `audit` 2026-11-21 (CBDT Circular 7/2026) look wrong and are right. Keep `deadlineCitations` in step with `deadlines`.
+- The Rs 50 lakh ITR-1/ITR-4 limit leaves the s.112A gain out (CBDT rules 117 and 267, and the schemas allow a total income of 51,25,000), although Rule 12(1) has no such exception. The gain comes off before the rounding, in `itr-form.ts` and `filing-pack.ts` alike.
 - "Today" for filing dates is Asia/Kolkata (`indiaToday`), never the machine's zone.
 - When date-based capital-gains rules land (23-Jul-2024, 1-Apr-2023, 1-Oct-2024), keep the boundaries in the rule pack.
 

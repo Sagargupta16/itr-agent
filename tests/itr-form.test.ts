@@ -88,6 +88,11 @@ describe("recommendItrForm", () => {
         recommendItrForm({ ...base, ...extra, totalIncome, ltcg112A }, pack);
       expect(form(5050000, 100000).recommended).toBe(simple);
       expect(form(5100000, 100000).recommended).toBe(simple);
+      // Exactly 50,00,000 without the gain: the gain's own rounding is not income.
+      expect(form(5100005, 100005).recommended).toBe(simple);
+      const ruleNote = /Rule 12\(1\).*without that exception/;
+      expect(form(5050000, 100000).notes.join(" ")).toMatch(ruleNote);
+      expect(form(5000000, 100000).notes.join(" ")).not.toMatch(ruleNote);
       const over = form(5100010, 100000);
       expect(over.recommended).toBe(other);
       expect(over.ruledOut).toContainEqual(

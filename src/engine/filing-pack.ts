@@ -1061,13 +1061,10 @@ export function buildFilingPack(
     0,
     salaryHead + houseSetOff + business + otherSources - claims,
   );
-  // CBDT rules 117 (ITR-1) and 267 (ITR-4) test total income without the
-  // s.112A gain, and total income is the figure s.288A has rounded.
-  const totalIncome = roundToNearest(
-    income + stcg + ltcg,
-    pack.rounding.income288A,
-  );
-  if (!full && totalIncome - ltcg > elig.simpleFormIncomeCap) {
+  // CBDT rules 117 (ITR-1) and 267 (ITR-4) leave the s.112A gain out of this
+  // limit; see itr-form.ts.
+  const withoutGain = roundToNearest(income + stcg, pack.rounding.income288A);
+  if (!full && withoutGain > elig.simpleFormIncomeCap) {
     needs(
       form,
       `a total income above Rs ${elig.simpleFormIncomeCap.toLocaleString("en-IN")}`,
