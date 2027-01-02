@@ -674,6 +674,8 @@ function addSharedRules(
 
   // "Deduction under VIA is the total of its schedule". The eligible amount
   // may be limited further, so either column may carry the schedule total.
+  const scheduleApplies = (key: string, totalPath: string) => (c: Context) =>
+    sum(c, `${eligible}.${key}`) > 0 || (sum(c, totalPath) > 0 && !isNew(c));
   const fromSchedule = (key: string, totalPath: string): Check =>
     compare(
       `${eligible}.${key}`,
@@ -684,11 +686,16 @@ function addSharedRules(
           ? [scheduleTotal, sum(c, `${eligible}.${key}`)]
           : scheduleTotal;
       },
-      {
-        when: (c) =>
-          sum(c, `${eligible}.${key}`) > 0 ||
-          (sum(c, totalPath) > 0 && !isNew(c)),
-      },
+      { when: scheduleApplies(key, totalPath) },
+    );
+  // For 80DD and 80U the ITR-4 document names both columns.
+  const bothFromSchedule = (key: string, totalPath: string): Check =>
+    all(
+      ...[entered, eligible].map((column) =>
+        equals(`${column}.${key}`, [totalPath], {
+          when: scheduleApplies(key, totalPath),
+        }),
+      ),
     );
   const schedules: [string, string, string, Numbers, Numbers][] = [
     [
@@ -739,16 +746,17 @@ function addSharedRules(
       equals(totalPath, [rows]),
     );
   }
-  book.add(
-    { 1: 205, 4: 248 },
-    "Chapter VI-A: 80DD agrees with Schedule 80DD",
-    fromSchedule("Section80DD", "Schedule80DD.DeductionAmount"),
-  );
-  book.add(
-    { 1: 202, 4: 249 },
-    "Chapter VI-A: 80U agrees with Schedule 80U",
-    fromSchedule("Section80U", "Schedule80U.DeductionAmount"),
-  );
+  for (const [key, numbers] of [
+    ["80DD", { 1: 205, 4: 248 }],
+    ["80U", { 1: 202, 4: 249 }],
+  ] as const) {
+    const rule = form === 4 ? bothFromSchedule : fromSchedule;
+    book.add(
+      numbers,
+      `Chapter VI-A: ${key} agrees with Schedule ${key}`,
+      rule(`Section${key}`, `Schedule${key}.DeductionAmount`),
+    );
+  }
   book.add(
     { 1: 302, 4: 366 },
     "Chapter VI-A: the 80CCC rows add up to the 80CCC amount",
@@ -3660,7 +3668,9 @@ function addIncomeRules(book: RuleBook, form: 2 | 3): void {
       "ScheduleSI.SplCodeRateTax[*].SplRateInc",
     ]),
   );
-  // Chapter VI-A is allowed only up to the income taxed at normal rates.
+  // Chapter VI-A is allowed only up to the income taxed at normal rates. The
+  // ITR-2 document says so in the rule itself; the ITR-3 one does not, so
+  // there both figures pass.
   const room = (c: Context) => Math.max(0, sum(c, gross) - sum(c, special));
   const limited = (parts: string[]) => (c: Context) => {
     const n = total(c, parts);
@@ -3669,10 +3679,8 @@ function addIncomeRules(book: RuleBook, form: 2 | 3): void {
   book.add(
     { 2: 509 },
     "Part B-TI: Chapter VI-A deduction is the Schedule VI-A total, limited to 9 - 10",
-    compare(
-      claimed,
-      [`${via}.TotalChapVIADeductions`, gross, special],
-      limited([`${via}.TotalChapVIADeductions`]),
+    compare(claimed, [`${via}.TotalChapVIADeductions`, gross, special], (c) =>
+      Math.min(sum(c, `${via}.TotalChapVIADeductions`), room(c)),
     ),
   );
   const claim = (part: string) => ti(`DeductionsUndSchVIADtl.${part}`);
@@ -4375,6 +4383,11 @@ const NOT_COMPARED = [
   "Fees u/s 234F and 234-I: they depend on the date of filing.",
 ];
 
+/** ReturnFileSec of an updated return, u/s 139(8A). */
+const UPDATED_RETURN = 21;
+const UPDATED_NOT_COMPARED =
+  "Updated return u/s 139(8A): Part A 139(8A), Part B-ATI and the additional income-tax u/s 140B are not checked, only the return itself.";
+
 function extractSimple(c: Context): Extracted {
   const one = c.form === "ITR-1";
   const inc = one ? "ITR1_IncomeDeductions" : "IncomeDeductions";
@@ -4622,6 +4635,9 @@ function compareWithEngine(c: Context): EngineCheck {
     );
   }
   const tolerance = c.pack.rounding.taxPayable288B;
+  const general = simple ? "FilingStatus" : "PartA_GEN1.FilingStatus";
+  const updated =
+    numberAt(c.body, `${general}.ReturnFileSec`) === UPDATED_RETURN;
   const result: EngineCheck = {
     status: "not_comparable",
     reasons: blockers,
@@ -4631,7 +4647,9 @@ function compareWithEngine(c: Context): EngineCheck {
     tolerance,
     components: [],
     input: null,
-    notCompared: NOT_COMPARED,
+    notCompared: updated
+      ? [...NOT_COMPARED, UPDATED_NOT_COMPARED]
+      : NOT_COMPARED,
   };
   if (blockers.length > 0) return result;
 

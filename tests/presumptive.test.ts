@@ -39,7 +39,7 @@ describe("s.44AD", () => {
     expect(r.warnings.join(" ")).toContain("ITR-3");
   });
 
-  it("just over 2 crore with cash within 5%: 3 crore ceiling applies (hand-worked from s.44AD(1) proviso)", () => {
+  it("just over 2 crore with cash within 5%: 3 crore ceiling applies (hand-worked from s.44AD Explanation (b)(ii))", () => {
     // 1,95,00,000 + 10,00,000 = 2,05,00,000; cash 10/205 = 4.88%, within 5%
     // 1,95,00,000 x 6% = 11,70,000; 10,00,000 x 8% = 80,000; total 12,50,000
     const r = computePresumptiveIncome(

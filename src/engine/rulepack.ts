@@ -213,12 +213,12 @@ export interface RulePack {
       deemedProfit44ADDigital: number;
       /** s.44ADA(1): deemed profit as a share of gross receipts. */
       deemedProfit44ADA: number;
-      /** s.44AE(2)(a): rupees per ton of gross vehicle weight per month (or
+      /** s.44AE(2)(i): rupees per ton of gross vehicle weight per month (or
        * part) for a heavy goods vehicle. */
       deemedProfit44AEHeavyPerTonPerMonth: number;
-      /** s.44AE(2)(b): rupees per month (or part) for any other goods carriage. */
+      /** s.44AE(2)(ii): rupees per month (or part) for any other goods carriage. */
       deemedProfit44AEOtherPerVehiclePerMonth: number;
-      /** s.44AD(1) / s.44ADA(1) provisos: the higher ceilings apply where cash
+      /** s.44AD Explanation (b)(ii) and s.44ADA(1) provisos: the higher ceilings apply where cash
        * receipts are at most this share of the total. */
       cashShareLimit: number;
       /** s.44AE Explanation: a heavy goods vehicle is one whose gross vehicle
@@ -286,6 +286,31 @@ function resolveDataDir(): string {
 }
 
 const DATA_DIR = resolveDataDir();
+
+export interface OfficialSources {
+  /** When the list was last checked against the official sites. */
+  checked: string;
+  note: string;
+  documents: {
+    id: string;
+    title: string;
+    covers: string;
+    date: string;
+    url: string;
+    settles: string;
+    sha256?: string;
+    page?: string;
+    byHand?: boolean;
+  }[];
+}
+
+/** The official documents the packs rest on. `pnpm official-docs` fetches
+ * them. */
+export function officialSources(): OfficialSources {
+  return JSON.parse(
+    readFileSync(join(DATA_DIR, "official-sources.json"), "utf8"),
+  ) as OfficialSources;
+}
 
 /** The package version, read from package.json next to data/. The server used
  * to hardcode it and drifted (0.3.0 while the package was 0.4.0). */

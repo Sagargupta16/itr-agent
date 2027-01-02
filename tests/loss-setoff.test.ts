@@ -39,13 +39,13 @@ function expectCflBalances(r: LossSetoffResult): void {
 }
 
 describe("the issue #4 ledger: brought-forward STCL absorbs this year's STCG", () => {
-  // Hand-worked from s.70(3) and s.74(1)(a)/(d):
+  // Hand-worked from s.70(3), s.74(1)(a) and s.74(2):
   //   s.70(3): this year's LTCL 45,000 against this year's 112A gain 30,000
   //            -> 30,000 set off, 15,000 LTCL left.
   //   s.74(1)(a): STCL brought forward from FY 2023-24 (1,50,000) against
   //            111A STCG 80,000 -> 80,000 set off, 70,000 left; no long-term
   //            gain is left for it.
-  //   s.74(1)(d): both carry for 8 AYs, the 2023-24 STCL to FY 2031-32 and
+  //   s.74(2): both carry for 8 AYs, the 2023-24 STCL to FY 2031-32 and
   //            the new LTCL to FY 2033-34.
   const r = computeLossSetoff(
     {
@@ -92,7 +92,7 @@ describe("the issue #4 ledger: brought-forward STCL absorbs this year's STCG", (
         amount: 70000,
         lastUsableFy: "2031-32",
         lastUsableAy: "2032-33",
-        section: "s.74(1)(d)",
+        section: "s.74(2)",
       },
       {
         kind: "longTermCapital",
@@ -101,7 +101,7 @@ describe("the issue #4 ledger: brought-forward STCL absorbs this year's STCG", (
         amount: 15000,
         lastUsableFy: "2033-34",
         lastUsableAy: "2034-35",
-        section: "s.74(1)(d)",
+        section: "s.74(2)",
       },
     ]);
     expect(r.expired).toEqual([]);

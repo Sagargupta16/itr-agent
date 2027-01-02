@@ -278,7 +278,7 @@ interface SurchargeBand {
   excludesSpecialRateIncome: boolean;
 }
 
-/** First Schedule Part I Paragraph A: the 25% and 37% bands look only at income
+/** First Schedule Part I-A Paragraph F: the 25% and 37% bands look only at income
  * OTHER than 111A/112/112A/dividend income. A taxpayer past Rs 2 crore purely
  * on such income therefore stays in the 15% band, which is exactly what picking
  * the highest QUALIFYING band yields (the residual 15% clause).

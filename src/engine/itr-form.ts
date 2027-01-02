@@ -1,3 +1,4 @@
+import { roundToNearest } from "./compute.js";
 import type { RulePack } from "./rulepack.js";
 
 export type Residency = "resident" | "rnor" | "nri";
@@ -18,8 +19,9 @@ export interface LossFlags {
 
 export interface ItrFormInput {
   residency: Residency;
-  /** TOTAL income in INR, i.e. AFTER Chapter VI-A deductions: that is the
-   * figure the Rs 50 lakh ITR-1/ITR-4 ceiling tests. */
+  /** TOTAL income in INR, i.e. AFTER Chapter VI-A deductions and WITH all
+   * capital gains, as compute_tax returns it. The Rs 50 lakh ITR-1/ITR-4
+   * ceiling tests it less ltcg112A. */
   totalIncome: number;
   /** Count of house properties with income/loss (self-occupied counts). */
   houseProperties: number;
@@ -137,9 +139,13 @@ export function recommendItrForm(
     simpleFormBlocks.push(
       "only ordinarily-resident individuals may file ITR-1/ITR-4 (NRI/RNOR excluded)",
     );
-  if (input.totalIncome > caps.simpleFormIncomeCap)
+  // CBDT rules 117 (ITR-1) and 267 (ITR-4) leave the s.112A gain out of this
+  // limit. It comes off before the s.288A rounding, so that its own rounding
+  // never counts as income.
+  const rounded = (n: number) => roundToNearest(n, pack.rounding.income288A);
+  if (rounded(input.totalIncome - input.ltcg112A) > caps.simpleFormIncomeCap)
     simpleFormBlocks.push(
-      `total income exceeds ${lakh(caps.simpleFormIncomeCap)}`,
+      `total income without the 112A gain exceeds ${lakh(caps.simpleFormIncomeCap)}`,
     );
   if (input.stcg111A > 0)
     simpleFormBlocks.push(
@@ -155,7 +161,7 @@ export function recommendItrForm(
     );
   if (input.houseProperties > caps.maxHouseProperties)
     simpleFormBlocks.push(
-      `more than ${caps.maxHouseProperties} house properties (ITR-1/ITR-4 admit up to ${caps.maxHouseProperties} from AY ${pack.ay}, CBDT Notification 45/2026)`,
+      `more than ${caps.maxHouseProperties} house properties (ITR-1/ITR-4 admit up to ${caps.maxHouseProperties} since AY 2026-27, CBDT Notification 45/2026)`,
     );
   if (input.losses.capital || input.losses.houseProperty)
     simpleFormBlocks.push(
@@ -306,6 +312,11 @@ export function recommendItrForm(
     notes.push(
       `LTCG under 112A up to Rs ${caps.ltcg112ASimpleFormCap.toLocaleString("en-IN")} is reportable in ITR-1/ITR-4 since AY 2025-26 (earlier it forced ITR-2).`,
     );
+    if (rounded(input.totalIncome) > caps.simpleFormIncomeCap) {
+      notes.push(
+        `Total income with the 112A gain is above ${lakh(caps.simpleFormIncomeCap)}. The CBDT validation rules for AY 2026-27 leave the gain out of the ITR-1/ITR-4 limit, so ${recommended} passes them. The Income-tax Rules (Rule 12(1) of 1962, Rule 164 of 2026) state the limit without that exception; ${recommended === "ITR-1" ? "ITR-2" : "ITR-3"} is open to you in any case.`,
+      );
+    }
   }
 
   const nonAuditKey =

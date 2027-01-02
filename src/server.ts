@@ -54,6 +54,7 @@ import {
   availableYears,
   DEFAULT_FY,
   loadRulePack,
+  officialSources,
   packageVersion,
   type RulePack,
 } from "./engine/rulepack.js";
@@ -1183,6 +1184,12 @@ const listTaxYearsShape = {
   asOf: ISO_DATE.optional().describe(
     "Date to report the status for (YYYY-MM-DD). Defaults to today in India; pass it only to plan ahead.",
   ),
+  documents: z
+    .boolean()
+    .optional()
+    .describe(
+      "true adds the official documents (Acts, rules, notifications, validation rules) behind the figures, with links.",
+    ),
 };
 
 function toTaxInput(args: {
@@ -2402,7 +2409,7 @@ export function createServer(): McpServer {
           .min(0)
           .max(MAX_RUPEES)
           .describe(
-            `Estimated TOTAL income in INR, i.e. after Chapter VI-A deductions -- this is the figure the ${rs(P.itrEligibility.simpleFormIncomeCap)} ITR-1/ITR-4 ceiling tests (AY ${P.ay}). Use the gross figure only if you have no deductions.`,
+            `Estimated TOTAL income in INR, i.e. after Chapter VI-A deductions and including all capital gains, as compute_tax returns it. The ${rs(P.itrEligibility.simpleFormIncomeCap)} ITR-1/ITR-4 ceiling tests it without ltcg112A (AY ${P.ay}). Use the gross figure only if you have no deductions.`,
           ),
         houseProperties: z
           .number()
@@ -2935,7 +2942,7 @@ export function createServer(): McpServer {
             text: [
               "Act as my ITR filing agent for India. Interview me ONE question at a time -- never a wall of questions -- and drive the itr-agent tools after each answer. Sequence:",
               "",
-              "1. Timing, before anything else: call list_tax_years and read `status`, which the server works out from today's date in India (phase per form, days left, the next advance tax instalment); never compare dates yourself. If the due date for the FY has already passed, say plainly that this will be a BELATED return under s.139(4) (last date in `deadlines.belated`), quote the s.234F late fee from the tool output rather than from memory, and flag both consequences up front: s.234A interest runs on the tax still outstanding from the day after the due date, and s.80 forfeits the carry-forward of the current year's business, speculative and capital losses (a house-property loss survives, s.71B). tax_summary charges the interest and fee from the dates once the tax figures exist.",
+              "1. Timing, before anything else: call list_tax_years and read `status`, which the server works out from today's date in India (phase per form, days left, the next advance tax instalment); never compare dates yourself. If the phase is `updatedReturnOnly`, say plainly that the belated window has closed too: a return not filed yet can only be an updated return under s.139(8A), which cannot claim a refund and carries additional tax under s.140B that no tool here works out, and a return already filed can still be revised while `status.revised.open` is true. If only the due date has passed, say plainly that this will be a BELATED return under s.139(4) (last date in `deadlines.belated`), quote the s.234F late fee from the tool output rather than from memory, and flag both consequences up front: s.234A interest runs on the tax still outstanding from the day after the due date, and s.80 forfeits the carry-forward of the current year's business, speculative and capital losses (a house-property loss survives, s.71B). tax_summary charges the interest and fee from the dates once the tax figures exist.",
               "2. Residency and age band for the FY.",
               "3. Income heads, one by one: salary (how many employers; employer NPS under 80CCD(2), which counts in both regimes), house property (for each house: lived in or let out, rent, municipal tax, home-loan interest and any pre-construction interest; pass them as `houses` and let the tools work out the head), capital gains (equity 111A/112A, anything else; run classify_capital_gains on the broker reports it supports, and ask me about every asset it could not classify), business/professional incl. F&O or freelancing (if presumptive: which section and the year's turnover or receipts; compute_presumptive_income checks the ceilings and pass the same figures as `presumptiveBusiness`), other sources (interest, dividend).",
               `4. Disqualifier sweep: foreign assets or RSUs/ESPP of a foreign employer, director role, unlisted shares, agricultural income over ${rs(P.itrEligibility.agriIncomeCap)}, ESOP deferral, lottery/gaming winnings, TDS under s.194N on cash withdrawals.`,
@@ -2991,7 +2998,7 @@ export function createServer(): McpServer {
     {
       title: "List supported fiscal years",
       description:
-        "List the fiscal years this server has rule packs for, with filing deadlines for the current assessment year and `status`: computed from today's date in India, which deadlines have passed, the days left, the phase per ITR form (on time, belated with the s.234F fee, or updated return only), the revised-return window, and the next advance tax instalment of the current financial year. Quote `status` instead of comparing dates yourself. `statutes` gives each year's Act and, for tax year 2026-27 under the Income-tax Act 2025, the map from the 1961 section numbers the notes cite.",
+        "List the fiscal years this server has rule packs for, with filing deadlines for the current assessment year and `status`: computed from today's date in India, which deadlines have passed, the days left, the phase per ITR form (on time, belated with the s.234F fee, or updated return only), the revised-return window, and the next advance tax instalment of the current financial year. Quote `status` instead of comparing dates yourself. `statutes` gives each year's Act and, for tax year 2026-27 under the Income-tax Act 2025, the map from the 1961 section numbers the notes cite. When someone asks where a figure comes from, pass `documents: true`: it adds the official documents behind the rule packs, each with its date, its link and what it settles.",
       inputSchema: z.object(listTaxYearsShape),
       annotations: READ_ONLY,
     },
@@ -3020,6 +3027,7 @@ export function createServer(): McpServer {
               return [fy, { act, sectionMap, forms }];
             }),
           ),
+          ...(args.documents && { officialDocuments: officialSources() }),
         });
       } catch (err) {
         return fail(err instanceof Error ? err.message : String(err));

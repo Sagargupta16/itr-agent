@@ -502,11 +502,13 @@ describe("buildFilingPack", () => {
 
   // Less the standard deduction of 75,000 these are 50,00,001 and 50,00,004,
   // a total income of 50,00,000 under s.288A. 50,00,005 rounds up and is
-  // refused below. The form's limit leaves the s.112A gain out.
+  // refused below. The form's limit leaves the s.112A gain out, and the gain's
+  // own rounding does not count as income.
   it.each<[number, number]>([
     [5075001, 0],
     [5075004, 0],
     [5075004, 100000],
+    [5075000, 100005],
   ])(
     "takes salary %i and s.112A gains %i on ITR-1, at the limit",
     (salary, gain) => {

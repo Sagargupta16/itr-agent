@@ -10,8 +10,8 @@ import { DEFAULT_FY, loadRulePack, type RulePack } from "./rulepack.js";
  * it does not work out tax. Every line comes from `PACK_FIELDS`, whose paths
  * are walked in the tests against the department's schemas in
  * data/schemas/ay2026-27/. Item numbers and labels are the ones quoted in the
- * CBDT validation rules, the schemas and the ITR-2 utility for AY 2026-27; a
- * line whose number none of them quotes has no `item`. */
+ * notified forms, the CBDT validation rules, the schemas and the ITR-2 utility
+ * for AY 2026-27; a line whose number none of them quotes has no `item`. */
 
 /** Where a figure goes on one form. `[]` in a path stands for a row. */
 export interface PackField {
@@ -412,21 +412,21 @@ const VIA: ViaSection[] = [
       "80TTA - Interest on saving bank Accounts in case of other than Resident senior citizens",
     key: "Section80TTA",
     itr2: "s",
-    itr3: "y",
+    itr3: "3(i)",
   },
   {
     section: "80TTB",
     label: "80TTB - Interest on deposits in case of Resident senior citizens",
     key: "Section80TTB",
     itr2: "t",
-    itr3: "z",
+    itr3: "3(ii)",
   },
   {
     section: "80U",
     label: "80U - In case of a person with disability",
     key: "Section80U",
     itr2: "u",
-    itr3: "i(3)",
+    itr3: "3(iii)",
     schedule: "80U",
   },
   {
@@ -434,7 +434,7 @@ const VIA: ViaSection[] = [
     label: "80CCH - Contribution to Agnipath Scheme",
     key: "AnyOthSec80CCH",
     itr2: "ua",
-    itr3: "ia",
+    itr3: "3(iv)",
   },
 ];
 
@@ -1061,13 +1061,10 @@ export function buildFilingPack(
     0,
     salaryHead + houseSetOff + business + otherSources - claims,
   );
-  // CBDT rules 117 (ITR-1) and 267 (ITR-4) test total income without the
-  // s.112A gain, and total income is the figure s.288A has rounded.
-  const totalIncome = roundToNearest(
-    income + stcg + ltcg,
-    pack.rounding.income288A,
-  );
-  if (!full && totalIncome - ltcg > elig.simpleFormIncomeCap) {
+  // CBDT rules 117 (ITR-1) and 267 (ITR-4) leave the s.112A gain out of this
+  // limit; see itr-form.ts.
+  const withoutGain = roundToNearest(income + stcg, pack.rounding.income288A);
+  if (!full && withoutGain > elig.simpleFormIncomeCap) {
     needs(
       form,
       `a total income above Rs ${elig.simpleFormIncomeCap.toLocaleString("en-IN")}`,
@@ -1630,7 +1627,7 @@ export function buildFilingPack(
     });
     if (input.tdsOther?.length) put("tds2.total", otherTds);
 
-    /* Challans: paid by 31 March is advance tax (ITR-2 rule 520). */
+    /* Challans: paid by 31 March is advance tax (ITR-2 rule 521). */
     const fyStart = `${pack.fy.slice(0, 4)}-04-01`;
     const fyEnd = `${Number(pack.fy.slice(0, 4)) + 1}-03-31`;
     let advance = 0;

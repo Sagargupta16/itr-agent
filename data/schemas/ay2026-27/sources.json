@@ -1,31 +1,32 @@
 {
   "assessmentYear": "2026-27",
   "source": "Income Tax Department, Government of India, https://www.incometax.gov.in/iec/foportal/downloads/income-tax-returns",
-  "retrieved": "2026-12-30",
+  "retrieved": "2027-01-02",
   "note": "Official return schemas, reproduced with whitespace removed. sha256 is of the file as published.",
   "forms": {
     "ITR-1": {
-      "version": "1.1",
-      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-06/ITR-1_2026_Main_V1.1.json",
-      "sha256": "6a0ef9f64065431879dcc724869d8455a640bcf11279d1818eb19f11448ce763",
-      "released": "2026-06-30"
+      "version": "1.2",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2027-01/ITR-1_2026_Main_V1.2.json",
+      "sha256": "b8714f79ef5938f811aab01c8dc2c80acc067aac5a8f77c1f58324bd53037dac",
+      "released": "2027-01-01"
     },
     "ITR-2": {
-      "version": "1.2",
-      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-08/ITR-2_2026_Main_V1.2.json",
-      "sha256": "4e34389cb1cb1a0d9261fc6db8594d9bdfaf761f13d4af6b84c1862510e2aeeb",
-      "released": "2026-08-13"
+      "version": "1.3",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2027-01/ITR-2_2026_Main_V1.3.json",
+      "sha256": "27ea7d7911d76aae44216b12bbbf312cf9b85fc33102d1968bf2b804bf44fea5",
+      "released": "2027-01-01"
     },
     "ITR-3": {
-      "version": "1.1",
-      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-07/ITR-3_2026_Main_V1.1.json",
-      "sha256": "66f4bd705e0e0788fdacb37eb297ace56749d791b84f2f170f4da84236c25e8b"
+      "version": "1.2",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2027-01/ITR-3_2026_Main_V1.2.json",
+      "sha256": "9ccfacf14ee2bb65a5f20a7561490665c02e7fcea8eafd3c0cdd2aa0ba3a065c",
+      "released": "2027-01-01"
     },
     "ITR-4": {
-      "version": "1.1",
-      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-07/ITR-4_2026_Main_V1.1.json",
-      "sha256": "5e9af50083ad92faa684a02ae51693189b43df16b92c1da5a184026fc5cdc2ac",
-      "released": "2026-06-30"
+      "version": "1.2",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2027-01/ITR-4_2026_Main_V1.2.json",
+      "sha256": "f737107399ae553ec458728a42057dc33c5a151a13976772a2d7d9cfa387f262",
+      "released": "2027-01-01"
     }
   }
 }

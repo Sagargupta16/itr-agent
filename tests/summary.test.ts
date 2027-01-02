@@ -208,7 +208,9 @@ describe("computeTaxSummary", () => {
       },
       pack,
     );
-    expect(r.warnings.join(" ")).toContain("updated return");
+    expect(r.warnings.join(" ")).toMatch(
+      /no return was filed.*updated return.*140B.*revised until 2027-03-31/,
+    );
   });
 
   it("rejects an impossible date", () => {

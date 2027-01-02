@@ -916,6 +916,37 @@ describe("rules that depend on the regime", () => {
     expect(r.engine).toMatchObject({ status: "match", taxComputed: 93_600 });
   });
 
+  it.each([
+    ["Section80DD", "Schedule80DD", 248],
+    ["Section80U", "Schedule80U", 249],
+  ] as const)(
+    "wants both columns of %s to agree with its schedule in ITR-4",
+    (key, schedule, rule) => {
+      const fires = (entered: number, eligible: number) =>
+        itr4()
+          .put(`${schedule}.DeductionAmount`, 75_000)
+          .put(`IncomeDeductions.UsrDeductUndChapVIA.${key}`, entered)
+          .put(`IncomeDeductions.DeductUndChapVIA.${key}`, eligible)
+          .check()
+          .rules.findings.some((f) => f.rules.includes(rule));
+      expect(fires(75_000, 75_000)).toBe(false);
+      expect(fires(75_000, 50_000)).toBe(true);
+      expect(fires(50_000, 75_000)).toBe(true);
+    },
+  );
+
+  it("limits the ITR-2 deduction to the income taxed at normal rates", () => {
+    // 22,25,000 of gross total income less 2,25,000 at special rates.
+    const fires = (claimed: number) =>
+      itr2()
+        .put("ScheduleVIA.DeductUndChapVIA.TotalChapVIADeductions", 2_100_000)
+        .put("PartB-TI.DeductionsUnderScheduleVIA", claimed)
+        .check()
+        .rules.findings.some((f) => f.rules.includes(509));
+    expect(fires(2_000_000)).toBe(false);
+    expect(fires(2_100_000)).toBe(true);
+  });
+
   it("holds the old regime to its own limits", () => {
     const r = itr1().put("FilingStatus.OptOutNewTaxRegime", "Y").check();
     expect(r.regime).toBe("old");
@@ -1241,6 +1272,18 @@ describe("our own tax computation", () => {
     expect(engine.reasons.join(" ")).toMatch(reason);
     expect(engine.taxComputed).toBeNull();
     expect(engine.difference).toBeNull();
+  });
+
+  it.each([
+    [itr1(), "FilingStatus"],
+    [itr2(), "PartA_GEN1.FilingStatus"],
+    [itr3(), "PartA_GEN1.FilingStatus"],
+    [itr4(), "FilingStatus"],
+  ])("says what it leaves out of an updated return ($0.form)", (draft, at) => {
+    expect(draft.check().engine.notCompared.join(" ")).not.toMatch(/139\(8A\)/);
+    const { engine } = draft.put(`${at}.ReturnFileSec`, 21).check();
+    expect(engine.status).toBe("match");
+    expect(engine.notCompared.join(" ")).toMatch(/139\(8A\).*140B/);
   });
 
   it("does not call a return wrong over the employer NPS limit", () => {

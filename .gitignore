@@ -5,6 +5,8 @@ dist/
 build/
 # website output (pnpm site:build)
 dist-site/
+# official documents and their text (pnpm official-docs)
+official-docs/
 
 # stray tsc emit next to the sources. `tsc -p tsconfig.test.json` without
 # --noEmit writes .js/.d.ts beside every .ts because that config widens rootDir

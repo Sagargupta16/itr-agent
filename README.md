@@ -139,7 +139,7 @@ That is 22 tools and two prompts, `file_my_itr` and `portal_guide`. All tools ar
 | `parse_prefill` | The pre-filled data JSON the portal offers for offline filing: salary, TDS, TCS, interest, dividend, house property and tax payments by source, with the salary, interest and dividend figures on which two sources disagree |
 | `parse_ais` | Decrypt + parse the AIS JSON export on-device (AES-256-CBC/PBKDF2 with the password derived from PAN + DOB); normalized rows with label-matched amounts/dates/codes, plus `totals` summed in code: every section/element/code group, and salary per employer TAN from section 192 TDS rows |
 | `reconcile_documents` | Form 16 vs AIS vs 26AS mismatch report -- the checks that pre-empt 143(1)(a) intimations and 139(9) defect notices (TDS over-claim against the creditable 26AS total, non-final booking status, missing employer, undeclared AIS interest/dividend). Reads the 26AS and AIS files itself (`form26asPath`, `aisFile` with the AIS groups you count as interest or dividend), so no row or total is copied through the model |
-| `list_tax_years` | Supported fiscal years + AY 2026-27 filing deadlines with their statutory citations. `status` is worked out from today's date in India (pass `asOf` to plan ahead): the phase per ITR form group (on time, belated with the s.234F fee, or updated return only), days left, the revised-return window with the s.234-I fee, and the next advance tax instalment. `statutes` gives each year's Act and, for tax year 2026-27, the map from the 1961 section numbers the notes cite to the Income-tax Act 2025 |
+| `list_tax_years` | Supported fiscal years + AY 2026-27 filing deadlines with their statutory citations. `status` is worked out from today's date in India (pass `asOf` to plan ahead): the phase per ITR form group (on time, belated with the s.234F fee, or updated return only), days left, the revised-return window with the s.234-I fee, and the next advance tax instalment. `statutes` gives each year's Act and, for tax year 2026-27, the map from the 1961 section numbers the notes cite to the Income-tax Act 2025. `documents: true` adds the official documents behind the figures, with links |
 
 </details>
 
@@ -324,14 +324,14 @@ The s.139(1) due date for FY 2025-26 is in `deadlines` (`list_tax_years` prints 
 <details>
 <summary><b>The dates, the fee, the interest and the losses</b></summary>
 
-The pack's `deadlines.itr1_2` is 2026-07-31 (s.139(1) Explanation 2(c)). `deadlines.itr3_4_nonAudit` is 2026-08-31: Finance Act 2026 moved non-audit assessees with business or professional income to 31 August from AY 2026-27, and CBDT granted no further extension (checked 2026-09-10). Audit cases are later again (`deadlines.audit`, 31 October), and no tool ever selects it because nothing here takes a 44AB input, so `recommend_itr_form` and `filing_checklist` both report the non-audit date and both say so in `notes`.
+The pack's `deadlines.itr1_2` is 2026-07-31 (s.139(1) Explanation 2, Table Sl. No. 4). `deadlines.itr3_4_nonAudit` is 2026-08-31: Finance Act 2026 moved non-audit assessees with business or professional income to 31 August from AY 2026-27. CBDT extended neither date (checked 2027-01-02). Audit cases are later again: `deadlines.audit` is 2026-11-21, moved from 31 October by CBDT Circular 7/2026, and no tool ever selects it because nothing here takes a 44AB input, so `recommend_itr_form` and `filing_checklist` both report the non-audit date and both say so in `notes`.
 
-- **You can still file**, up to `deadlines.belated` (2026-12-31 for AY 2026-27) or before the assessment is completed, whichever is earlier.
+- **You can still file**, up to `deadlines.belated` (2026-12-31 for AY 2026-27) or before the assessment is completed, whichever is earlier. After that only an updated return u/s 139(8A) is left: it cannot claim or raise a refund, and its additional tax u/s 140B is not worked out here.
 - **s.234F fee**: Rs 5,000, or Rs 1,000 where total income does not exceed Rs 5 lakh. Both figures come from the rule pack (`lateFee234F`) and are returned by `recommend_itr_form` and `filing_checklist`.
 - **s.234A interest**: 1% per month, or part of a month, on the tax still outstanding after TDS/TCS, advance tax and reliefs, running from the day after the due date to the date of filing. `tax_summary` charges it, with s.234B and s.234C, from the dates; `compute_interest_234` with `filingDate` and the `form` shows one section on its own. Both count the months themselves (part month = full month, Rule 119A).
 - **s.80 forfeits this year's loss carry-forward.** Business, speculative and capital losses of the current year cannot be carried forward in a belated return. Set-off of losses already determined in an earlier year survives, and so does the house-property loss carry-forward (s.71B). `recommend_itr_form` says this in `notes` whenever a business, speculative or capital loss flag is set, so its ITR-3 recommendation is not read as an unconditional carry-forward. A house-property-only loss does not trigger it, because s.71B carries that one forward either way.
 
-**Revising a filed return.** Finance Act 2026 substituted s.139(5): a revised return may now be filed any time before the end of the AY (`deadlines.revised`, 2027-03-31), no longer three months before it. A revision filed after `deadlines.revisedWithoutFee234I` (2026-12-31) attracts the new s.234-I fee: the pack's `fee234I` carries it (Rs 1,000 where total income is up to Rs 5 lakh, else Rs 5,000; Finance Act 2026 s.16, from 1 March 2026), and `list_tax_years` `status` quotes it once the date has passed.
+**Revising a filed return.** Finance Act 2026 substituted s.139(5): a revised return may now be filed any time before the end of the AY (`deadlines.revised`, 2027-03-31), no longer three months before it. A revision filed after `deadlines.revisedWithoutFee234I` (2026-12-31) attracts the new s.234-I fee: the pack's `fee234I` carries it (Rs 1,000 where total income is up to Rs 5 lakh, else Rs 5,000; Finance Act 2026, from 1 March 2026), and `list_tax_years` `status` quotes it once the date has passed.
 
 </details>
 
@@ -342,6 +342,18 @@ Not modeled, deliberately: whether a belated business filer keeps the old-regime
 [`docs/validation.md`](docs/validation.md) runs 24 cases (66 figures) through the built server and puts each next to its source. Nine come from the Finance Minister's own table in the [Budget Speech 2025-26](https://www.indiabudget.gov.in/doc/bspeech/bs2025_26.pdf) (Annexure to Part-B, printed page 47): slab tax, rebate and tax after rebate from 8 to 50 lakh. The other fifteen are worked by hand from the statute, with the arithmetic in the table: the 87A marginal relief and its crossover, gains that cost the rebate, the old-regime age bands, the 10% surcharge with its own marginal relief, a self-occupied house, 44ADA and 44AE, and a tax year 2026-27 case under the Income-tax Act 2025. All 66 match, and the 58 figures from before 0.7.0 are among them. CI runs `pnpm validate` on every leg and fails if a figure stops matching or the committed table goes stale.
 
 It is not a comparison with the e-Filing portal's own calculator, which refuses automated browsers. A case from a CA-prepared computation is the most useful pull request this repo can get.
+
+### Official documents
+
+[`data/official-sources.json`](data/official-sources.json) lists the official documents the figures rest on: the Income-tax Acts of 1961 and 2025, the Income-tax Rules of 1962 and 2026, the notified return forms, the CBDT validation rules and circulars. Each has its date, its link and what it settles, and `list_tax_years` returns the list with `documents: true`. Last checked against the official sites: 2 January 2027.
+
+To have them all on your own disk, run this in a clone:
+
+```bash
+pnpm official-docs
+```
+
+It saves each document in `official-docs/` with its text beside it, ready to search, and says which ones changed, which return files are new on the portal and which notices came out since the last check. Four of them (the two Acts and the two sets of Rules) sit on a site that refuses scripts: the command prints the link and the file name to save them under, and the next run adds their text. It does not compare those four.
 
 ## Scope and limitations
 
