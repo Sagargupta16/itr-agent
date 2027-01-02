@@ -500,6 +500,32 @@ describe("buildFilingPack", () => {
     ).toThrow(/up to Rs 5000/);
   });
 
+  // Less the standard deduction of 75,000 these are 50,00,001 and 50,00,004,
+  // a total income of 50,00,000 under s.288A. 50,00,005 rounds up and is
+  // refused below. The form's limit leaves the s.112A gain out.
+  it.each<[number, number]>([
+    [5075001, 0],
+    [5075004, 0],
+    [5075004, 100000],
+  ])(
+    "takes salary %i and s.112A gains %i on ITR-1, at the limit",
+    (salary, gain) => {
+      const input: FilingPackInput = {
+        form: "ITR-1",
+        regime: "new",
+        employers: [{ ...EMPLOYER, salary17_1: salary }],
+        ...(gain > 0 && {
+          ltcg112A: {
+            saleValue: gain + 1,
+            cost: 1,
+            boughtBefore1Feb2018: false,
+          },
+        }),
+      };
+      expect(buildFilingPack(input, pack).form).toBe("ITR-1");
+    },
+  );
+
   it("warns when the breakdown was run on other figures", () => {
     const breakdown = computeTax(
       {
@@ -610,7 +636,7 @@ describe("buildFilingPack", () => {
     [
       "income above 50 lakh on ITR-1",
       base("ITR-1", "new", {
-        employers: [{ ...EMPLOYER, salary17_1: 5075001 }],
+        employers: [{ ...EMPLOYER, salary17_1: 5075005 }],
       }),
       /a total income above Rs 50,00,000; use ITR-2/,
     ],
