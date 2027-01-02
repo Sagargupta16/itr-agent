@@ -1,7 +1,7 @@
 {
   "fy": "2025-26",
   "ay": "2026-27",
-  "rulePackVersion": "1.7.1",
+  "rulePackVersion": "1.7.2",
   "sources": [
     "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
     "CBDT Notification 45/2026 (30-Mar-2026): AY 2026-27 ITR forms; ITR-1/ITR-4 admit up to two house properties",
@@ -18,6 +18,7 @@
     "Income-tax Act s.44AD(1) (deemed profit 8% of turnover, 6% of turnover received through digital modes) and s.44ADA(1) (50% of gross receipts)",
     "Income-tax Act s.80D: preventive health check-up payments up to Rs 5,000 count within the 80D limits",
     "Income-tax Act s.23(2) and s.23(4) (nil annual value for up to two self-occupied houses; s.23(2) as substituted by Finance Act 2025), s.24(a) (30% standard deduction), s.24(b) and its second proviso (Rs 2 lakh on a self-occupied house acquired or built with capital borrowed on or after 1 April 1999 and completed within five years, Rs 30,000 otherwise) and the Explanation on pre-construction interest in five equal instalments",
+    "Income-tax Rules 1962 Rule 26C and Form 12BB (landlord's name, address and PAN above Rs 1,00,000 of rent a year) and CBDT Circular 24/2022 paras 4.7.4 and 8, kept in force by Circular 3/2025 (what an employer collects for an HRA claim). The receipt waiver for HRA up to Rs 3,000 a month was last in Circular 29/2017 (para 5.3.9), for the employer's TDS only",
     "Income-tax Act s.44AE(2): Rs 1,000 per ton of gross vehicle weight (or unladen weight, as the case may be) per month for a heavy goods vehicle, Rs 7,500 per month for any other goods carriage",
     "Income-tax Act ss.70, 71, 71B, 72, 73, 74 and 80: set-off order between heads, carry forward of house-property loss (8 years), business loss (8), speculative loss (4) and capital loss (8), and the s.80 condition that only a return filed by the s.139(1) due date carries a loss forward (s.71B excepted)",
     "Income-tax Act s.234F (late fee Rs 5,000, or Rs 1,000 where total income does not exceed Rs 5 lakh) and s.234-I as inserted by Finance Act 2026 with effect from 1 March 2026 (revised return: Rs 1,000 where total income does not exceed Rs 5 lakh, Rs 5,000 otherwise). The section counts nine months from the end of the assessment year, which no revised return can reach; the Bill's memorandum counts them from the end of the previous year and the CBDT validation rules charge the fee after 31 December 2026, which is what deadlines.revisedWithoutFee234I follows",
@@ -352,8 +353,7 @@
       "old"
     ],
     "warnings": {
-      "landlordPanRentPerYear": 100000,
-      "receiptWaiverHraPerMonth": 3000
+      "landlordPanRentPerYear": 100000
     }
   },
   "deduction80GG": {

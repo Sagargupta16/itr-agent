@@ -1,7 +1,7 @@
 // Fetches every official document the rule packs rest on into official-docs/
 // (gitignored), each with its text beside it to search, and says what the
 // department has changed or published since the list was last checked.
-// Usage: pnpm official-docs
+// Usage: pnpm official-docs, then pnpm official-docs:search <words>
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -14,6 +14,7 @@ const PORTAL = "https://www.incometax.gov.in";
 const RETURNS = `${PORTAL}/iec/foportal/downloads/income-tax-returns`;
 const NEWS = `${PORTAL}/iec/foportal/latest-news`;
 const MONTHS = "JanFebMarAprMayJunJulAugSepOctNovDec";
+const LARGE = 20_000_000; // bytes, as in shrink_official_docs.py
 
 const readJson = (path) => JSON.parse(readFileSync(join(ROOT, path), "utf8"));
 const list = readJson("data/official-sources.json");
@@ -24,9 +25,11 @@ const wanted = [
     title: `${form} return schema ${s.version}`,
     url: s.url,
     sha256: s.sha256,
-    file: `${form.toLowerCase()}-schema.json`,
+    schema: `${form.toLowerCase()}-schema.json`,
   })),
 ];
+
+const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 async function get(url) {
   const response = await fetch(url, {
@@ -40,27 +43,43 @@ async function get(url) {
 async function writeText(pdf, path) {
   const proxy = await getDocumentProxy(new Uint8Array(pdf), { verbosity: 0 });
   const { text } = await extractText(proxy);
-  const pages = text.map((page, i) => `--- page ${i + 1} ---\n${page}`);
-  writeFileSync(path.replace(/\.pdf$/, ".txt"), pages.join("\n"));
+  const pages = text.map((page) => page.split("\n"));
+  // A line that most pages carry is their header or footer, not the law.
+  const count = new Map();
+  for (const line of pages.flatMap((lines) => [...new Set(lines)]))
+    count.set(line, (count.get(line) ?? 0) + 1);
+  const own = (line) =>
+    pages.length < 10 || (count.get(line) ?? 0) <= pages.length / 2;
+  const marked = pages.map(
+    (lines, i) => `--- page ${i + 1} ---\n${lines.filter(own).join("\n")}`,
+  );
+  writeFileSync(path.replace(/\.pdf$/, ".txt"), marked.join("\n"));
 }
 
 /** One line for the report, or an error line that fails the run. */
 async function fetchOne(doc) {
-  const path = join(OUT, doc.file);
+  const path = join(OUT, doc.file ?? doc.schema);
   if (doc.byHand) {
     if (!existsSync(path))
       return `by hand  ${doc.title}\n         open ${doc.url}\n         and save it as official-docs/${doc.file}`;
-    await writeText(readFileSync(path), path);
-    return `on disk  ${doc.title}\n         not compared; for a newer copy open ${doc.page ?? doc.url}`;
+    const bytes = readFileSync(path);
+    await writeText(bytes, path);
+    const published = digest(bytes) === doc.sha256;
+    const shrink =
+      bytes.length > LARGE
+        ? "\n         mostly repeated pictures and fonts: uv run scripts/shrink_official_docs.py"
+        : "";
+    return `${published ? "same    " : "on disk "} ${doc.title}\n         for a newer copy open ${doc.page ?? doc.url}${shrink}`;
   }
   const bytes = await get(doc.url);
+  const same = digest(bytes) === doc.sha256;
   // A site can answer with an error page and status 200: keep the saved copy.
-  if (path.endsWith(".json")) JSON.parse(bytes.toString("utf8"));
+  if (doc.schema) JSON.parse(bytes.toString("utf8"));
   else if (!bytes.subarray(0, 1024).includes("%PDF"))
     throw new Error("the answer is not a PDF");
-  writeFileSync(path, bytes);
-  if (path.endsWith(".pdf")) await writeText(bytes, path);
-  const same = createHash("sha256").update(bytes).digest("hex") === doc.sha256;
+  // data/schemas/ already holds the schemas, so only a new one is saved.
+  if (!doc.schema || !same) writeFileSync(path, bytes);
+  if (!doc.schema) await writeText(bytes, path);
   return `${same ? "same    " : "CHANGED "} ${doc.title}`;
 }
 

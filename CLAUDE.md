@@ -17,6 +17,7 @@ pnpm bundle              # build/itr-agent-<version>.mcpb
 node scripts/demo.mjs    # the README demo session against dist/
 pnpm site:build          # the website (site/) into dist-site/
 pnpm official-docs       # every official document into official-docs/, with what changed since `checked`
+pnpm official-docs:search 87A   # the page of a section, a rule or any words in them
 ```
 
 CI runs lint, typecheck, test, build and validate on Linux and Windows, and checks the npm tarball and the bundle.
@@ -49,7 +50,7 @@ Return check and imports:
 
 - The portal's page code refuses automated browsers it has not authorized (`navigator.webdriver`), and a return can be uploaded only with a registered software id and digest. So the product checks the portal's own Download JSON and never drives the portal or writes an upload file.
 - `check_return` keeps its three results apart and says how many rules it tested. A rule goes in only with its number from the CBDT document; text that reads two ways is accepted both ways or left out.
-- `data/official-sources.json` names the official document behind each figure; search its text in `official-docs/` before changing one. www.incometaxindia.gov.in refuses scripts (403), so the Acts and the Rules are saved from a browser.
+- `data/official-sources.json` names the official document behind each figure; find it with `pnpm official-docs:search` before changing one. www.incometaxindia.gov.in refuses scripts (403), so the Acts, the Rules and the salary circulars are saved from a browser, and `uv run scripts/shrink_official_docs.py` takes the Acts and the Rules from 473 MB to 23 MB.
 - `data/schemas/` is vendored as published. The AIS CSV layout has no known sample, so it is not parsed.
 - A fund ISIN (`INF...`) does not say whether the fund is equity-oriented, so `classify_capital_gains` asks. The rate dates in Schedule FA come from secondary sources, and the output says so.
 - Bundling (`build-mcpb.mjs`) can break what the npm build does not: run the unpacked `.mcpb` on a PDF and an .xlsx after a dependency change.

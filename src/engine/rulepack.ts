@@ -55,7 +55,6 @@ export interface HraConfig {
   regimes: string[];
   warnings: {
     landlordPanRentPerYear: number;
-    receiptWaiverHraPerMonth: number;
   };
 }
 

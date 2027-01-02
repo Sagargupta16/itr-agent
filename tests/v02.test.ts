@@ -342,6 +342,19 @@ describe("computeHra (golden cases)", () => {
     expect(r.warnings.some((w) => w.includes("landlord PAN"))).toBe(true);
   });
 
+  it("asks for rent receipts at any amount: no current circular waives them", () => {
+    const small = {
+      months: 12,
+      basic: 300000,
+      hraReceived: 30000,
+      rentPaid: 60000,
+      isMetro: true,
+    };
+    const r = computeHra([small], pack);
+    expect(r.warnings).toEqual([]);
+    expect(r.notes.join()).toMatch(/keep rent receipts .* whatever the amount/);
+  });
+
   it("80GG limbs: cap / 25% / rent-excess", () => {
     // cap limb: high income, high rent -> 5,000 x 12 = 60,000
     expect(
