@@ -1,4 +1,4 @@
-import type { Regime, TaxBreakdown } from "./compute.js";
+import { type Regime, roundToNearest, type TaxBreakdown } from "./compute.js";
 import { parseIsoDate } from "./dates.js";
 import { computeHouseProperty, type HouseInput } from "./house-property.js";
 import type { ItrForm } from "./itr-form.js";
@@ -1061,7 +1061,13 @@ export function buildFilingPack(
     0,
     salaryHead + houseSetOff + business + otherSources - claims,
   );
-  if (!full && income + stcg > elig.simpleFormIncomeCap) {
+  // CBDT rules 117 (ITR-1) and 267 (ITR-4) test total income without the
+  // s.112A gain, and total income is the figure s.288A has rounded.
+  const totalIncome = roundToNearest(
+    income + stcg + ltcg,
+    pack.rounding.income288A,
+  );
+  if (!full && totalIncome - ltcg > elig.simpleFormIncomeCap) {
     needs(
       form,
       `a total income above Rs ${elig.simpleFormIncomeCap.toLocaleString("en-IN")}`,

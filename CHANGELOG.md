@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.8.2] - 2027-01-02
+
+Computed tax changes only for a return with capital gains and next to no other income, and only downwards. The rule pack is unchanged, and all 66 validation figures still match.
+
+### Fixed
+
+- `compute_tax`, and every tool that uses it, tests the s.87A rebate limit and the surcharge limits on total income after s.288A rounding. Before, when there was no normal income to absorb the rounding, they were tested on the unrounded amount. In the old regime, s.111A gains of Rs 5,00,001 to Rs 5,00,004 as the only income are a total income of Rs 5,00,000, so the Rs 12,500 rebate now applies and the tax is Rs 39,000, was Rs 52,000. Gains up to Rs 4 past a surcharge limit no longer show a surcharge, and the surcharge just past one is up to Rs 4 lower. Source: s.288A of the Income-tax Act, 1961 and s.516 of the Income-tax Act, 2025, under which the rounded amount "shall be deemed to be the total income". The CBDT validation rules for ITR-2 (AY 2026-27, V1.0) do the same: rule 506 rounds the total-income line, and rule 535 tests the Rs 5,00,000 limit on it
+- The filing pack tests the Rs 50,00,000 limit of ITR-1 and ITR-4 on the same rounded figure, without the s.112A gain. Before, a total income of Rs 50,00,001 to 50,00,004 was refused and sent to another form. Source: CBDT validation rules for AY 2026-27, ITR-1 rule 117 and ITR-4 rule 267
+
+### Added
+
+- Property tests (`tests/properties/`) with fast-check: rules that hold for any income, which found the fault above
+
 ## [0.8.1] - 2027-01-01
 
 Fixes only. No tool, input, output field or computed figure changes.

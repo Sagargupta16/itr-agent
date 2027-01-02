@@ -174,6 +174,10 @@ interface IncomeMix {
   normal: number;
   stcg111A: number;
   ltcg112A: number;
+  /** Total income as s.288A rounds it, which is what the s.87A and surcharge
+   * limits test ("deemed to be the total income"). Less than Rs 5 below the
+   * three amounts when there is no normal income to absorb the rounding. */
+  total: number;
 }
 
 interface PreSurchargeTax {
@@ -231,10 +235,9 @@ function preSurchargeTax(
 
   const rebateRules =
     regime === "new" ? pack.newRegime.rebate87A : pack.oldRegime.rebate87A;
-  const totalIncome = mix.normal + mix.stcg111A + mix.ltcg112A;
   const rebate = applyRebate87A(
     mix.normal,
-    totalIncome,
+    mix.total,
     normalSlabTax,
     grossStcgTax,
     ltcgTaxBeforeRebate,
@@ -290,15 +293,13 @@ function pickSurchargeBand(
   pack: RulePack,
   regime: Regime,
 ): SurchargeBand | undefined {
-  const specialRateIncome = mix.stcg111A + mix.ltcg112A;
-  const totalIncome = mix.normal + specialRateIncome;
   let picked: SurchargeBand | undefined;
 
   for (const band of pack.surcharge.slabs) {
     const enhanced =
       pack.surcharge.enhancedBandsExcludeSpecialRateIncome &&
       band.rate >= pack.surcharge.enhancedBandRateFloor;
-    const tested = enhanced ? totalIncome - specialRateIncome : totalIncome;
+    const tested = enhanced ? mix.normal : mix.total;
     if (tested > band.above) {
       picked = {
         rate: band.rate,
@@ -331,7 +332,7 @@ function reduceMix(mix: IncomeMix, by: number): IncomeMix {
   const ltcg112A = Math.max(0, mix.ltcg112A - left);
   left -= mix.ltcg112A - ltcg112A;
   const stcg111A = Math.max(0, mix.stcg111A - left);
-  return { normal, stcg111A, ltcg112A };
+  return { normal, stcg111A, ltcg112A, total: mix.total - by };
 }
 
 function surchargeOn(
@@ -371,8 +372,7 @@ function computeSurcharge(
 
   // Marginal relief: tax + surcharge on the actual income may not exceed
   // tax + surcharge at the threshold PLUS the income above that threshold.
-  const totalIncome = mix.normal + mix.stcg111A + mix.ltcg112A;
-  const tested = band.excludesSpecialRateIncome ? mix.normal : totalIncome;
+  const tested = band.excludesSpecialRateIncome ? mix.normal : mix.total;
   const excess = tested - band.threshold;
   if (excess <= 0) return { amount: gross, ratePct };
 
@@ -387,14 +387,11 @@ function computeSurcharge(
         pack,
       )
     : 0;
-  const extraIncome =
-    totalIncome -
-    (notionalMix.normal + notionalMix.stcg111A + notionalMix.ltcg112A);
 
   const ceiling =
     notionalTax.taxBeforeSurcharge +
     notionalSurcharge +
-    extraIncome -
+    excess -
     tax.taxBeforeSurcharge;
 
   return {
@@ -500,6 +497,7 @@ export function computeTax(input: TaxInput, pack: RulePack): TaxBreakdown {
     normal: taxableNormalIncome,
     stcg111A: input.stcg111A,
     ltcg112A: input.ltcg112A,
+    total: totalIncome,
   };
 
   const tax = preSurchargeTax(mix, pack, input.regime, input.ageBand);
