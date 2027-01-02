@@ -1,26 +1,27 @@
 {
   "fy": "2025-26",
   "ay": "2026-27",
-  "rulePackVersion": "1.7.0",
+  "rulePackVersion": "1.7.1",
   "sources": [
     "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
     "CBDT Notification 45/2026 (30-Mar-2026): AY 2026-27 ITR forms; ITR-1/ITR-4 admit up to two house properties",
-    "Finance Act 2025 (new regime slabs, 87A rebate, standard deduction)",
+    "Finance Act 2025 (new regime slabs in s.115BAC(1A)(iii), s.87A rebate) and Finance (No. 2) Act 2024 (s.16(ia) proviso: standard deduction Rs 75,000 under s.115BAC(1A))",
     "Income-tax Act s.87A first proviso (clauses (a) and (b) test TOTAL income) and second proviso (rebate capped at tax computed at s.115BAC(1A) rates)",
-    "Finance Act 2026: s.139(1) due date for non-audit assessees with business/professional income moved to 31 August; s.139(5) revised return allowed to the end of the AY subject to the s.234I fee",
+    "Finance Act 2026: s.139(1) Explanation 2 replaced by a Table of due dates, with 31 August for non-audit assessees with business/professional income; s.139(5) revised return allowed to the end of the AY subject to the s.234I fee",
+    "CBDT Circular 7/2026 (28-Sep-2026, https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-09/Circular-7-2026.pdf): AY 2026-27 due date for the audit cases of Table Sl. No. 2 extended from 31 October to 21 November 2026, and the audit report to 21 October 2026",
     "Income-tax Act s.44AD (Rs 2 crore / Rs 3 crore where cash receipts <= 5%), s.44ADA (Rs 50 lakh / Rs 75 lakh), s.44AE (up to 10 goods carriages)",
     "Income-tax Act s.80CCD(2) as amended by Finance (No.2) Act 2024: 14% of salary for every employer where income is chargeable under s.115BAC(1A)",
-    "Finance Act 2025 First Schedule Part I Paragraph A (surcharge bands; 25%/37% exclude 111A/112/112A/dividend income)",
+    "Finance Act 2026 s.2(1) and First Schedule Part I-A Paragraphs A and F (old-regime slabs and surcharge bands for AY 2026-27; 25%/37% exclude 111A/112/112A/dividend income) and s.2(4) Table Sl. No. 10 (surcharge under s.115BAC(1A), at most 25%)",
     "Income-tax Act s.111A proviso and s.112A(2) proviso (unexhausted basic exemption set off against listed-equity gains)",
     "Income-tax Act s.288A/288B (rounding of total income and tax payable) and Rule 119A (interest base)",
     "Income-tax Act s.24(b) second proviso (interest on a self-occupied house capped at Rs 2 lakh) and s.115BAC(2)(i); incometax.gov.in new-vs-old regime FAQ: interest on borrowed capital for a self-occupied property is not allowed under the new regime",
     "Income-tax Act s.44AD(1) (deemed profit 8% of turnover, 6% of turnover received through digital modes) and s.44ADA(1) (50% of gross receipts)",
     "Income-tax Act s.80D: preventive health check-up payments up to Rs 5,000 count within the 80D limits",
-    "Income-tax Act s.23(2) (up to two self-occupied houses at nil annual value, Finance Act 2019), s.24(a) (30% standard deduction), s.24(b) and its second proviso (Rs 2 lakh on a self-occupied house acquired or built with capital borrowed on or after 1 April 1999 and completed within five years, Rs 30,000 otherwise) and the Explanation on pre-construction interest in five equal instalments",
-    "Income-tax Act s.44AE(2): Rs 1,000 per ton of gross vehicle weight per month for a heavy goods vehicle, Rs 7,500 per month for any other goods carriage",
+    "Income-tax Act s.23(2) and s.23(4) (nil annual value for up to two self-occupied houses; s.23(2) as substituted by Finance Act 2025), s.24(a) (30% standard deduction), s.24(b) and its second proviso (Rs 2 lakh on a self-occupied house acquired or built with capital borrowed on or after 1 April 1999 and completed within five years, Rs 30,000 otherwise) and the Explanation on pre-construction interest in five equal instalments",
+    "Income-tax Act s.44AE(2): Rs 1,000 per ton of gross vehicle weight (or unladen weight, as the case may be) per month for a heavy goods vehicle, Rs 7,500 per month for any other goods carriage",
     "Income-tax Act ss.70, 71, 71B, 72, 73, 74 and 80: set-off order between heads, carry forward of house-property loss (8 years), business loss (8), speculative loss (4) and capital loss (8), and the s.80 condition that only a return filed by the s.139(1) due date carries a loss forward (s.71B excepted)",
-    "Income-tax Act s.234F (late fee Rs 5,000, or Rs 1,000 where total income does not exceed Rs 5 lakh) and s.234-I as inserted by Finance Act 2026 s.16 with effect from 1 March 2026 (revised return beyond nine months: Rs 1,000 where total income does not exceed Rs 5 lakh, Rs 5,000 otherwise)",
-    "Income-tax Act s.44AD(1) and s.44ADA(1) provisos (higher ceiling where cash receipts do not exceed 5% of the total) and s.44AE Explanation (a heavy goods vehicle is one whose gross vehicle weight exceeds 12,000 kg)",
+    "Income-tax Act s.234F (late fee Rs 5,000, or Rs 1,000 where total income does not exceed Rs 5 lakh) and s.234-I as inserted by Finance Act 2026 with effect from 1 March 2026 (revised return: Rs 1,000 where total income does not exceed Rs 5 lakh, Rs 5,000 otherwise). The section counts nine months from the end of the assessment year, which no revised return can reach; the Bill's memorandum counts them from the end of the previous year and the CBDT validation rules charge the fee after 31 December 2026, which is what deadlines.revisedWithoutFee234I follows",
+    "Income-tax Act s.44AD Explanation (b)(ii) proviso and s.44ADA(1) first proviso (higher ceiling where cash receipts do not exceed 5% of the total) and s.44AE Explanation (a heavy goods vehicle is one whose gross vehicle weight exceeds 12,000 kg)",
     "Finance (No.2) Act 2024, from the Finance Bill and its Memorandum (indiabudget.gov.in, budget2024-25/doc/Finance_Bill.pdf and memo.pdf, read 2026-12-30): s.2(42A) (12 months for listed securities, 24 months for every other asset), s.112 (12.5% on long-term gains without indexation), s.50AA (units of a specified mutual fund acquired on or after 1 April 2023 are short term; from AY 2026-27 such a fund is one that invests more than 65% in debt and money market instruments, or 65% or more in units of one)",
     "Income-tax Act s.55(2)(ac) (cost of a s.112A asset acquired on or before 31 January 2018), as worked in Schedule 112A of the AY 2026-27 ITR-2 and CBDT's ITR-2 validation rules",
     "CBDT ITR-2 Validation Rules for AY 2026-27, rule 37: professional tax u/s 16(iii) is allowed up to Rs 5,000"
@@ -227,17 +228,18 @@
   "deadlines": {
     "itr1_2": "2026-07-31",
     "itr3_4_nonAudit": "2026-08-31",
-    "audit": "2026-10-31",
+    "audit": "2026-11-21",
     "belated": "2026-12-31",
     "revised": "2027-03-31",
     "revisedWithoutFee234I": "2026-12-31"
   },
   "deadlineCitations": {
-    "itr1_2": "s.139(1) Explanation 2(c): 31 July for non-audit assessees without business or professional income",
-    "itr3_4_nonAudit": "s.139(1) as amended by Finance Act 2026: 31 August for non-audit assessees with business or professional income (AY 2026-27 onward)",
-    "audit": "s.139(1) Explanation 2(a): 31 October where accounts are audited (audit report due 30 September)",
+    "itr1_2": "s.139(1) Explanation 2, Table Sl. No. 4, as substituted by Finance Act 2026: 31 July for any other assessee, which is one with neither business or professional income nor an audit",
+    "itr3_4_nonAudit": "s.139(1) Explanation 2, Table Sl. No. 3, as substituted by Finance Act 2026: 31 August for non-audit assessees with business or professional income (AY 2026-27 onward)",
+    "audit": "s.139(1) Explanation 2, Table Sl. No. 2: 31 October where accounts are audited, extended for AY 2026-27 to 21 November 2026 (audit report to 21 October 2026) by CBDT Circular 7/2026 of 28 September 2026",
     "belated": "s.139(4): 31 December of the AY, or completion of assessment, whichever is earlier",
-    "revised": "s.139(5) as substituted by Finance Act 2026: any time before the end of the AY, subject to the s.234I fee where revised after 31 December"
+    "revised": "s.139(5) as substituted by Finance Act 2026: any time before the end of the AY, subject to the s.234I fee where revised after 31 December",
+    "revisedWithoutFee234I": "s.234-I: the fee applies to a revised return filed after 31 December 2026 (CBDT validation rules for AY 2026-27: ITR-1 rules 324 and 328, ITR-2 rules 694 and 695)"
   },
   "lateFee234F": {
     "default": 5000,
@@ -283,7 +285,7 @@
     "capitalYears": 8
   },
   "tdsCorrectionWindow": {
-    "description": "Deductor correction statements: 6 years from the end of the FY in which the statement was due (proviso to s.200(3), Finance (No.2) Act 2024), cut to 2 years from 1 April 2026 under s.397(3)(f) of the Income-tax Act 2025"
+    "description": "Deductor correction statements: 6 years from the end of the FY in which the statement was due (second proviso to s.200(3), Finance (No.2) Act 2024), cut to 2 years from 1 April 2026 under s.397(3)(f) of the Income-tax Act 2025"
   },
   "rounding": {
     "income288A": 10,

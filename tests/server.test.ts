@@ -1110,9 +1110,12 @@ describe("engine-backed tools: house property, presumptive, losses, what I owe, 
     };
     expect(sc.supported).toEqual(["2025-26", "2026-27"]);
     expect(sc.asOf).toBe("2026-11-14");
-    expect(sc.status.groups.every((g) => g.phase === "belatedWindow")).toBe(
-      true,
-    );
+    // Audit cases had until 21 November (CBDT Circular 7/2026).
+    expect(sc.status.groups.map((g) => g.phase)).toEqual([
+      "belatedWindow",
+      "belatedWindow",
+      "beforeDueDate",
+    ]);
     expect(sc.status.advanceTax.covered).toBe(true);
     expect(sc.status.advanceTax.next?.dueDate).toBe("2026-12-15");
     expect(sc.statutes["2026-27"]?.act).toBe("Income-tax Act, 2025");
@@ -1123,6 +1126,31 @@ describe("engine-backed tools: house property, presumptive, losses, what I owe, 
     });
     expect((today.structuredContent as { asOf: string }).asOf).toMatch(
       /^\d{4}-\d{2}-\d{2}$/,
+    );
+  });
+
+  it("list_tax_years names the official documents when asked", async () => {
+    const client = await connectedClient();
+    const ask = async (args: Record<string, unknown>) =>
+      (await client.callTool({ name: "list_tax_years", arguments: args }))
+        .structuredContent as {
+        officialDocuments?: {
+          checked: string;
+          documents: { title: string; url: string; settles: string }[];
+        };
+      };
+    expect((await ask({})).officialDocuments).toBeUndefined();
+    const { officialDocuments } = await ask({ documents: true });
+    expect(officialDocuments?.checked).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const { title, url, settles } of officialDocuments?.documents ?? []) {
+      expect(title).toBeTruthy();
+      expect(settles).toBeTruthy();
+      expect(new URL(url).hostname).toMatch(
+        /(^|\.)(incometax\.gov\.in|incometaxindia\.gov\.in|indiabudget\.gov\.in|egazette\.gov\.in|indiacode\.nic\.in)$/,
+      );
+    }
+    expect(officialDocuments?.documents.map((d) => d.title)).toContain(
+      "Income-tax Act, 1961, as amended by the Finance Act, 2026",
     );
   });
 

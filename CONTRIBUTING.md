@@ -30,6 +30,10 @@ New FY = new `data/fyYYYY-YY.json` pack + `availableYears()` update + golden tes
 
 `data/fy2026-27.json` is the model for a year under a different Act: its `statute` block (`act`, `sectionMap`, `note`, `forms`) tells `list_tax_years` and the result disclaimers which section numbers the notes cite. `validatePack()` refuses a pack that lacks the pack 1.6.0 keys (`houseProperty`, `lossCarryForward`, `fee234I`, `statute` and the 44AE fields) or the 1.7.0 keys `oldRegime.professionalTaxMax` and `capitalGains.securities` (the second is null for a year whose rules are not researched yet), so copy the newest pack and change figures, citing each one in `sources`.
 
+## Checking the official documents again
+
+`data/official-sources.json` lists every official document the packs rest on. To see whether the law or the forms moved since its `checked` date, run `pnpm official-docs`: it prints `CHANGED` for a document that is no longer the file the list was made from, then the new return files and notices on the portal. The Acts and the Rules sit on a site that refuses scripts, so the command does not compare them: open each link it prints and look at the date in the file name. Read what is new, correct `data/*.json` with a CHANGELOG entry, and add the document to the list (title, year, date, link, what it settles, sha256 of the file as published). Move `checked` only after that reading. Do it before each filing season and after each Finance Act.
+
 ## Return schemas
 
 `data/schemas/ay2026-27/` holds the department's ITR-1 to ITR-4 JSON schemas as published (whitespace removed), with their addresses and versions in `sources.json`. Replace them whole when the department publishes a new version; never edit them.

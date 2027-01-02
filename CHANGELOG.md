@@ -3,6 +3,29 @@
 All notable changes to this project will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.8.3] - 2027-01-02
+
+The figures, dates, form names and section numbers in the rule packs were read again on 2 January 2027 against the official documents, now listed in `data/official-sources.json`. No rate, slab or limit was wrong; one due date had been extended and some citations were out of date. One figure was not found in an official document: the Rs 3,000 a month of HRA up to which no rent receipt is asked. No computed tax changes, and all 66 validation figures still match.
+
+### Fixed
+
+- `recommend_itr_form` tests the Rs 50,00,000 limit of ITR-1 and ITR-4 on the rounded total income without the s.112A gain, as the filing pack does. Before, a total income of Rs 50,50,000 with Rs 1,00,000 of it u/s 112A was sent to ITR-2; it is ITR-1. Source: CBDT validation rules for AY 2026-27, ITR-1 rule 117 and ITR-4 rule 267
+- **Rule pack 1.7.1** `deadlines.audit` for FY 2025-26 is 2026-11-21, was 2026-10-31. Source: CBDT Circular 7/2026, which also moved the audit report to 21 October 2026
+- **Rule pack 1.7.1** citations, no figure changed. The due dates cite the Table that the Finance Act, 2026 put into s.139(1) Explanation 2 (Sl. No. 3 and 4). The Rs 75,000 standard deduction cites the Finance (No. 2) Act, 2024, the slabs and surcharge the First Schedule of the Finance Act, 2026 (Part I-A, Paragraphs A and F). Loss under the head capital gains brought forward cites s.74(2), the goods-carriage amounts s.44AE(2)(i) and (ii), the turnover ceiling s.44AD Explanation (b)(ii). s.44ADA covers an individual or a firm, not an HUF. For tax year 2026-27 the wording of ss.22(2)(b), 58(11)(e), 134 and 408 follows the Act
+- `filing_pack` gives ITR-3 deductions u/s 80TTA, 80TTB, 80U and 80CCH their item numbers on the notified form: 3(i), 3(ii), 3(iii) and 3(iv). Source: Notification 47/2026 and ITR-3 validation rule 679
+- After 31 December 2026 `file_my_itr` and `tax_summary` say what is left: an updated return u/s 139(8A), which cannot claim or raise a refund and carries additional tax u/s 140B that no tool here works out. A return already filed can still be revised until 31 March 2027
+- `check_return` holds two rules to the CBDT text. In ITR-4 both columns of 80DD and 80U must agree with their schedule (rules 248 and 249; one was enough before). In ITR-2 the deduction in Part B-TI is the lower of the Schedule VI-A total and the income left for it (rule 509; either passed before)
+- `check_return` says under `notCompared` that Part A 139(8A), Part B-ATI and the additional tax u/s 140B of an updated return are not checked
+
+### Added
+
+- `data/official-sources.json`: the 21 official documents behind the rule packs and the return check, each with its date, link, fingerprint and what it settles. `list_tax_years` returns them with `documents: true`
+- `pnpm official-docs`: saves those documents and the return schemas in `official-docs/` (not committed) with their text beside them, and reports any that changed, new ITR-1 to ITR-4 files on the portal and portal notices since the last check
+
+### Changed
+
+- `data/schemas/ay2026-27/`: the department's schemas of 1 January 2027 (ITR-1 1.2, ITR-2 1.3, ITR-3 1.2, ITR-4 1.2)
+
 ## [0.8.2] - 2027-01-02
 
 Computed tax changes only for a return with capital gains and next to no other income, and only downwards. The rule pack is unchanged, and all 66 validation figures still match.

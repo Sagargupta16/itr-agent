@@ -314,8 +314,8 @@ const CARRY_SECTION: Record<LossKind, string> = {
   houseProperty: "s.71B",
   business: "s.72(3)",
   speculative: "s.73(4)",
-  shortTermCapital: "s.74(1)(d)",
-  longTermCapital: "s.74(1)(d)",
+  shortTermCapital: "s.74(2)",
+  longTermCapital: "s.74(2)",
 };
 
 const KIND_LABEL: Record<LossKind, string> = {

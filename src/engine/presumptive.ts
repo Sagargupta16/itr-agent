@@ -29,8 +29,8 @@ export interface Presumptive44ADAInput {
 }
 
 export interface GoodsCarriage {
-  /** "heavy" is a heavy goods vehicle (s.44AE(2)(a)), priced per ton; "other"
-   * is any other goods carriage (s.44AE(2)(b)), priced per vehicle. A "heavy"
+  /** "heavy" is a heavy goods vehicle (s.44AE(2)(i)), priced per ton; "other"
+   * is any other goods carriage (s.44AE(2)(ii)), priced per vehicle. A "heavy"
    * carriage at or under the pack's weight line is priced as "other", with a
    * warning (s.44AE Explanation). */
   type: "heavy" | "other";
@@ -187,8 +187,8 @@ function compute44AD(
     applied: limit,
     measured: turnover,
     basis: within5
-      ? `s.44AD(1) proviso: higher ceiling, cash receipts at most ${pct(p.cashShareLimit)} of turnover`
-      : `s.44AD(1): ceiling where cash receipts exceed ${pct(p.cashShareLimit)} of turnover`,
+      ? `s.44AD Explanation (b)(ii) proviso: higher ceiling, cash receipts at most ${pct(p.cashShareLimit)} of turnover`
+      : `s.44AD Explanation (b)(ii): ceiling where cash receipts exceed ${pct(p.cashShareLimit)} of turnover`,
   };
   if (!eligible) {
     warnings.push(
@@ -244,7 +244,7 @@ function compute44ADA(
   }
   const warnings: string[] = [];
   const notes = [
-    "s.44ADA covers only the professions it specifies (legal, medical, engineering, architecture, accountancy, technical consultancy, interior decoration and notified others) for a resident individual, HUF or partnership firm other than an LLP; this tool does not check that the filer qualifies",
+    "s.44ADA covers only the professions it specifies (legal, medical, engineering, architecture, accountancy, technical consultancy, interior decoration and notified others) for a resident individual or partnership firm other than an LLP; this tool does not check that the filer qualifies",
   ];
   const within5 = input.cashReceiptsWithin5Pct;
   const limit = within5 ? p.receiptsCap44ADADigital : p.receiptsCap44ADA;

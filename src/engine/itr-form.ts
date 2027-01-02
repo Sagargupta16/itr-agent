@@ -1,3 +1,4 @@
+import { roundToNearest } from "./compute.js";
 import type { RulePack } from "./rulepack.js";
 
 export type Residency = "resident" | "rnor" | "nri";
@@ -18,8 +19,9 @@ export interface LossFlags {
 
 export interface ItrFormInput {
   residency: Residency;
-  /** TOTAL income in INR, i.e. AFTER Chapter VI-A deductions: that is the
-   * figure the Rs 50 lakh ITR-1/ITR-4 ceiling tests. */
+  /** TOTAL income in INR, i.e. AFTER Chapter VI-A deductions and WITH all
+   * capital gains, as compute_tax returns it. The Rs 50 lakh ITR-1/ITR-4
+   * ceiling tests it less ltcg112A. */
   totalIncome: number;
   /** Count of house properties with income/loss (self-occupied counts). */
   houseProperties: number;
@@ -137,9 +139,15 @@ export function recommendItrForm(
     simpleFormBlocks.push(
       "only ordinarily-resident individuals may file ITR-1/ITR-4 (NRI/RNOR excluded)",
     );
-  if (input.totalIncome > caps.simpleFormIncomeCap)
+  // CBDT rules 117 (ITR-1) and 267 (ITR-4) leave the s.112A gain out of this
+  // limit, and total income is the figure s.288A has rounded.
+  const totalIncome = roundToNearest(
+    input.totalIncome,
+    pack.rounding.income288A,
+  );
+  if (totalIncome - input.ltcg112A > caps.simpleFormIncomeCap)
     simpleFormBlocks.push(
-      `total income exceeds ${lakh(caps.simpleFormIncomeCap)}`,
+      `total income without the 112A gain exceeds ${lakh(caps.simpleFormIncomeCap)}`,
     );
   if (input.stcg111A > 0)
     simpleFormBlocks.push(
@@ -155,7 +163,7 @@ export function recommendItrForm(
     );
   if (input.houseProperties > caps.maxHouseProperties)
     simpleFormBlocks.push(
-      `more than ${caps.maxHouseProperties} house properties (ITR-1/ITR-4 admit up to ${caps.maxHouseProperties} from AY ${pack.ay}, CBDT Notification 45/2026)`,
+      `more than ${caps.maxHouseProperties} house properties (ITR-1/ITR-4 admit up to ${caps.maxHouseProperties} since AY 2026-27, CBDT Notification 45/2026)`,
     );
   if (input.losses.capital || input.losses.houseProperty)
     simpleFormBlocks.push(

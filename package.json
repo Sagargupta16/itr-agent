@@ -1,6 +1,6 @@
 {
   "name": "itr-agent",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "description": "Local-first MCP filing agent for Indian income tax: pick your ITR form, compute tax, reconcile 26AS/AIS, and walk the filing checklist -- entirely on your machine",
   "keywords": [
     "mcp",
@@ -43,6 +43,7 @@
     "inspect": "npx @modelcontextprotocol/inspector node dist/index.js",
     "validate": "node scripts/validate.mjs",
     "bundle": "node scripts/build-mcpb.mjs",
+    "official-docs": "node scripts/official-docs.mjs",
     "site:build": "tsup --config tsup.site.config.ts",
     "prepublishOnly": "pnpm build"
   },

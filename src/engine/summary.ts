@@ -226,7 +226,7 @@ export function computeTaxSummary(
     const belated = pack.deadlines.belated;
     if (belated && input.filingDate > belated) {
       warnings.push(
-        `filing date is after ${belated}, the last date for a belated return under s.139(4); only an updated return (s.139(8A)) remains`,
+        `filing date is after ${belated}, the last date for a belated return under s.139(4). If no return was filed yet, only an updated return (s.139(8A)) remains: it cannot claim or raise a refund, and it carries additional tax under s.140B that is not in these figures. A return already filed can be revised until ${pack.deadlines.revised}`,
       );
     }
   }

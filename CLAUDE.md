@@ -16,6 +16,7 @@ pnpm validate            # replays docs/validation.md against dist/, so build fi
 pnpm bundle              # build/itr-agent-<version>.mcpb
 node scripts/demo.mjs    # the README demo session against dist/
 pnpm site:build          # the website (site/) into dist-site/
+pnpm official-docs       # every official document into official-docs/, with what changed since `checked`
 ```
 
 CI runs lint, typecheck, test, build and validate on Linux and Windows, and checks the npm tarball and the bundle.
@@ -39,7 +40,7 @@ Engine:
 - Surcharge marginal relief compares tax plus surcharge at the band threshold with the actual figure; comparing surcharge alone leaves the full amount just past a band edge. The 25% and 37% bands exclude 111A, 112, 112A and dividend income.
 - A house-property loss needs its type. Self-occupied: the loss is the s.24(b) interest, capped in the old regime, nil in the new, and the excess is never carried forward. Let-out: no cap, set off to the s.71(3A) limit, the rest carried forward.
 - `houses` is worked out per regime and reaches `compute_tax` as `letOut`, because the s.24(b) caps are already applied and `selfOccupied` would cap it twice.
-- Deadlines `itr3_4_nonAudit` 2026-08-31 and `revised` 2027-03-31 look wrong and are right (Finance Act 2026). Keep `deadlineCitations` in step with `deadlines`.
+- Deadlines `itr3_4_nonAudit` 2026-08-31, `revised` 2027-03-31 (Finance Act 2026) and `audit` 2026-11-21 (CBDT Circular 7/2026) look wrong and are right. Keep `deadlineCitations` in step with `deadlines`.
 - "Today" for filing dates is Asia/Kolkata (`indiaToday`), never the machine's zone.
 - When date-based capital-gains rules land (23-Jul-2024, 1-Apr-2023, 1-Oct-2024), keep the boundaries in the rule pack.
 
@@ -47,6 +48,7 @@ Return check and imports:
 
 - The portal's page code refuses automated browsers it has not authorized (`navigator.webdriver`), and a return can be uploaded only with a registered software id and digest. So the product checks the portal's own Download JSON and never drives the portal or writes an upload file.
 - `check_return` keeps its three results apart and says how many rules it tested. A rule goes in only with its number from the CBDT document; text that reads two ways is accepted both ways or left out.
+- `data/official-sources.json` names the official document behind each figure; search its text in `official-docs/` before changing one. www.incometaxindia.gov.in refuses scripts (403), so the Acts and the Rules are saved from a browser.
 - `data/schemas/` is vendored as published. The AIS CSV layout has no known sample, so it is not parsed.
 - A fund ISIN (`INF...`) does not say whether the fund is equity-oriented, so `classify_capital_gains` asks. The rate dates in Schedule FA come from secondary sources, and the output says so.
 - Bundling (`build-mcpb.mjs`) can break what the npm build does not: run the unpacked `.mcpb` on a PDF and an .xlsx after a dependency change.

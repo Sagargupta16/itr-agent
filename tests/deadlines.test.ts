@@ -21,7 +21,7 @@ describe("filingStatus", () => {
     ]);
     expect(group(s, "itr1_2").daysToDueDate).toBe(16);
     expect(group(s, "itr3_4_nonAudit").daysToDueDate).toBe(47);
-    expect(group(s, "audit").daysToDueDate).toBe(108);
+    expect(group(s, "audit").daysToDueDate).toBe(129);
     expect(group(s, "itr1_2").lateFee234F).toBeNull();
     expect(group(s, "itr1_2").interest234A.running).toBe(false);
     const itr12 = s.deadlines.find((d) => d.key === "itr1_2");
@@ -33,9 +33,9 @@ describe("filingStatus", () => {
     expect(s.revised?.fee234I).toBe(false);
   });
 
-  it("2026-11-14: belated window for every group, 47 days left", () => {
+  it("2026-11-14: belated window for the non-audit groups, 47 days left", () => {
     const s = filingStatus("2026-11-14", pack);
-    for (const g of s.groups) {
+    for (const g of s.groups.filter((x) => x.group !== "audit")) {
       expect(g.phase).toBe("belatedWindow");
       expect(g.daysToBelatedEnd).toBe(47);
       expect(g.lateFee234F).toEqual({
@@ -49,11 +49,20 @@ describe("filingStatus", () => {
     expect(itr12.daysToDueDate).toBe(-106);
     expect(itr12.interest234A.from).toBe("2026-08-01");
     expect(itr12.interest234A.monthsSoFar).toBe(4);
-    expect(group(s, "audit").daysToDueDate).toBe(-14);
-    expect(group(s, "audit").interest234A.from).toBe("2026-11-01");
-    expect(group(s, "audit").interest234A.monthsSoFar).toBe(1);
+    expect(group(s, "audit").phase).toBe("beforeDueDate");
+    expect(group(s, "audit").daysToDueDate).toBe(7);
     expect(s.revised?.open).toBe(true);
     expect(s.revised?.fee234I).toBe(false);
+  });
+
+  // CBDT Circular 7/2026 moved the audit date from 31 October to 21 November.
+  it("2026-11-25: an audit case is late from 22 November", () => {
+    const g = group(filingStatus("2026-11-25", pack), "audit");
+    expect(g.dueDate).toBe("2026-11-21");
+    expect(g.phase).toBe("belatedWindow");
+    expect(g.daysToDueDate).toBe(-4);
+    expect(g.interest234A.from).toBe("2026-11-22");
+    expect(g.interest234A.monthsSoFar).toBe(1);
   });
 
   it("2027-01-05: updated return only; revised window open with the 234I fee", () => {
@@ -66,7 +75,7 @@ describe("filingStatus", () => {
     expect(s.revised?.open).toBe(true);
     expect(s.revised?.daysLeft).toBe(85);
     expect(s.revised?.fee234I).toBe(true);
-    // s.234-I (Finance Act 2026 s.16): Rs 5,000, or Rs 1,000 up to Rs 5 lakh.
+    // s.234-I (Finance Act 2026): Rs 5,000, or Rs 1,000 up to Rs 5 lakh.
     expect(s.revised?.fee234IAmount).toEqual({
       default: 5000,
       incomeUpTo5L: 1000,

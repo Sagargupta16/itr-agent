@@ -1,0 +1,196 @@
+{
+  "checked": "2027-01-02",
+  "note": "The official documents the rule packs and the return check rest on. The return schemas have their own list in schemas/ay2026-27/sources.json. sha256 is of the file as published; byHand marks a site that refuses scripts, so its file is saved from a browser.",
+  "documents": [
+    {
+      "id": "income-tax-act-1961",
+      "title": "Income-tax Act, 1961, as amended by the Finance Act, 2026",
+      "covers": "FY 2025-26 (AY 2026-27)",
+      "date": "2026-06-18",
+      "url": "https://www.incometaxindia.gov.in/documents/20117/43006/Income-tax-Act-1961_2026_2026-06-18_02-47-37_b9326c_en.pdf/f596386d-b8fa-4fdf-2618-77d628ee2200?version=2.0&t=1790278667327",
+      "settles": "Every section number, rate, limit and due date of the FY 2025-26 rule pack",
+      "byHand": true
+    },
+    {
+      "id": "income-tax-rules-1962",
+      "title": "Income-tax Rules, 1962",
+      "covers": "FY 2025-26 (AY 2026-27)",
+      "date": "2026-04-01",
+      "url": "https://www.incometaxindia.gov.in/documents/20117/1842422/Income-tax-Rules-1962_2026-04-01_05-44-55_6f86ac_en.pdf/912570c2-a404-2a4c-ac17-e93ea54d2602?version=11.0&t=1775132171126",
+      "page": "https://www.incometaxindia.gov.in/income-tax-rules",
+      "settles": "HRA cities and shares (Rule 2A), interest rounding (Rule 119A), landlord PAN above Rs 1,00,000 of rent (Rule 26C)",
+      "byHand": true
+    },
+    {
+      "id": "income-tax-act-2025",
+      "title": "Income-tax Act, 2025, as amended to August 2026",
+      "covers": "Tax year 2026-27",
+      "date": "2026-08-25",
+      "url": "https://www.incometaxindia.gov.in/documents/20117/43006/Income-tax-Act-2025_2026_2026-08-25_10-41-45_a1d3cd_en.pdf/b6240d88-c54c-d2b6-04ee-5703d0bcde4f?version=7.0&t=1790368852254",
+      "settles": "The tax year 2026-27 rule pack and its map from 1961 section numbers",
+      "byHand": true
+    },
+    {
+      "id": "income-tax-rules-2026",
+      "title": "Income-tax Rules, 2026, as amended to October 2026",
+      "covers": "Tax year 2026-27",
+      "date": "2026-10-23",
+      "url": "https://www.incometaxindia.gov.in/documents/20117/1842422/Income-tax-Rules-2026_2026-10-23_11-50-47_59f727_en.pdf/8ac93e46-ac4f-367a-b5fe-6b1f21169f26?version=12.0&t=1793359715175",
+      "settles": "HRA cities (Rule 279), interest rounding (Rule 269), Form Nos. 130, 124, 31 and 168",
+      "byHand": true
+    },
+    {
+      "id": "income-tax-rules-2026-gazette",
+      "title": "Income-tax Rules, 2026, gazette copy with the forms (G.S.R. 198(E))",
+      "covers": "Tax year 2026-27",
+      "date": "2026-03-20",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf",
+      "settles": "The printed layout of the new forms",
+      "sha256": "30bc85bf9d3ff23f378d5ddd2ca1d2e3d223134471fc8163aa5e2feecacb7e51"
+    },
+    {
+      "id": "rules-2026-corrigendum",
+      "title": "Notification 64/2026: corrigendum to the Income-tax Rules, 2026",
+      "covers": "Tax year 2026-27",
+      "date": "2026-04-16",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-04/Notification%20No.64_2026.pdf",
+      "settles": "Corrections to the gazette copy of the Rules",
+      "sha256": "f910a4fd29da3c51223c09fed7ecb09dfb31e3aa68c01fda3245d18e5ba6d33b"
+    },
+    {
+      "id": "itr-1-and-4-form",
+      "title": "Notification 45/2026: ITR-1 and ITR-4 for AY 2026-27",
+      "covers": "FY 2025-26 (AY 2026-27)",
+      "date": "2026-03-30",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-04/Notification%20No.45_2026.pdf",
+      "settles": "Who may use ITR-1 and ITR-4 (two house properties, Rs 50 lakh, s.112A up to Rs 1.25 lakh) and their item numbers",
+      "sha256": "b7ca15d6ca15c16ac8ad8c62cce86bc4b50b9208bcc07370298bff8515911964"
+    },
+    {
+      "id": "itr-2-form",
+      "title": "Notification 46/2026: ITR-2 for AY 2026-27",
+      "covers": "FY 2025-26 (AY 2026-27)",
+      "date": "2026-03-30",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-04/Notification%20No.46_2026.pdf",
+      "settles": "ITR-2 schedules and item numbers, Schedule AL above Rs 1 crore",
+      "sha256": "d03938c8b436dfc3de531c4989e7fc6c3ca344d5e901106e004cf10a7610f103"
+    },
+    {
+      "id": "itr-3-form",
+      "title": "Notification 47/2026: ITR-3 for AY 2026-27",
+      "covers": "FY 2025-26 (AY 2026-27)",
+      "date": "2026-03-30",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-04/Notification_No_47_2026.pdf",
+      "settles": "ITR-3 schedules and item numbers",
+      "sha256": "25ef127233492a8821e20c8e9b1cb9ef95a879ecbf2b2b367cb7bf2681064d48"
+    },
+    {
+      "id": "itr-u-form",
+      "title": "Notification 52/2026: updated return (ITR-U) for s.139(8A)",
+      "covers": "FY 2025-26 (AY 2026-27)",
+      "date": "2026-03-30",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-04/Notification%20No.52_2026.pdf",
+      "settles": "The updated return, the only return left for AY 2026-27 after 31 December 2026 when none was filed",
+      "sha256": "2b348125bb0867d4457ce61014272dab1fb1bd3e5241d404f374b223cc323ba5"
+    },
+    {
+      "id": "itr-1-and-4-corrigendum",
+      "title": "Notification 57/2026: corrigendum to ITR-1 and ITR-4",
+      "covers": "FY 2025-26 (AY 2026-27)",
+      "date": "2026-04-10",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-04/Notification%20No.57_2026.pdf",
+      "settles": "Corrected item numbers",
+      "sha256": "b23426e84cc8761bf031fb5de95d0058b12b124c2d041c8677d3bfd807dce29d"
+    },
+    {
+      "id": "itr-2-corrigendum",
+      "title": "Notification 58/2026: corrigendum to ITR-2",
+      "covers": "FY 2025-26 (AY 2026-27)",
+      "date": "2026-04-10",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-04/Notification%20No.58_2026.pdf",
+      "settles": "Corrected item numbers",
+      "sha256": "73a82be60060981b2610aa532575940bb3a712db2cf91709f04cf94cf11ee84a"
+    },
+    {
+      "id": "itr-3-corrigendum",
+      "title": "Notification 59/2026: corrigendum to ITR-3",
+      "covers": "FY 2025-26 (AY 2026-27)",
+      "date": "2026-04-10",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-04/Notification%20No.59_2026.pdf",
+      "settles": "Corrected item numbers",
+      "sha256": "10084c9e7788ca0efd42ffd54291a52756f0fc2687c285f41fc22246e8328041"
+    },
+    {
+      "id": "itr-1-validation-rules",
+      "title": "CBDT validation rules for ITR-1, AY 2026-27, V1.0",
+      "covers": "FY 2025-26 (AY 2026-27)",
+      "date": "2026-05-15",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-05/CBDT_e-Filing_ITR%201_Validation%20Rules_AY%202026-27.pdf",
+      "settles": "The ITR-1 rules check_return tests",
+      "sha256": "fd0e447af6c0a6ed43c29697722c4d469f42d5e7a0bad54e21bd4600803a100a"
+    },
+    {
+      "id": "itr-2-validation-rules",
+      "title": "CBDT validation rules for ITR-2, AY 2026-27, V1.0",
+      "covers": "FY 2025-26 (AY 2026-27)",
+      "date": "2026-05-26",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-05/CBDT__e-Filing_ITR%202_Validation%20Rules_AY%202026-27_V1.0.pdf",
+      "settles": "The ITR-2 rules check_return tests",
+      "sha256": "2321c5ba2469d3c9eaeee40d906b99abe56176782d547e6d0ec09ffdb529550b"
+    },
+    {
+      "id": "itr-3-validation-rules",
+      "title": "CBDT validation rules for ITR-3, AY 2026-27, V1.0",
+      "covers": "FY 2025-26 (AY 2026-27)",
+      "date": "2026-06-18",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-06/CBDT_e-filing_ITR-3_Validation%20Rules_V1.0_AY%2026-27.pdf",
+      "settles": "The ITR-3 rules check_return tests",
+      "sha256": "60334e821eef769b1af2826b7e8ca2f1aeb76b302886473ed5fec6a0b7cc9d5d"
+    },
+    {
+      "id": "itr-4-validation-rules",
+      "title": "CBDT validation rules for ITR-4, AY 2026-27, V1.0",
+      "covers": "FY 2025-26 (AY 2026-27)",
+      "date": "2026-05-15",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-05/CBDT_e-Filing_ITR%204_Validation%20Rules_AY%202026-27.pdf",
+      "settles": "The ITR-4 rules check_return tests",
+      "sha256": "769a8f71aa22c4f9a9e052006e8423a78c4cb130d33088fcdfdeaca9aae126f4"
+    },
+    {
+      "id": "circular-7-2026",
+      "title": "CBDT Circular 7/2026: audit cases extended",
+      "covers": "FY 2025-26 (AY 2026-27)",
+      "date": "2026-09-28",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-09/Circular-7-2026.pdf",
+      "settles": "Return due date 21 November 2026 and audit report 21 October 2026 for audit cases",
+      "sha256": "62e34ef5e8c82fcd12342cfd0aa28ed723aa90a141620117dff7017962ab2cda"
+    },
+    {
+      "id": "finance-bill-2026",
+      "title": "Finance Bill, 2026, as introduced",
+      "covers": "FY 2025-26 and tax year 2026-27",
+      "date": "2026-02-01",
+      "url": "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf",
+      "settles": "Slabs and surcharge in the First Schedule (Part I-A for AY 2026-27, Part I-B for tax year 2026-27)",
+      "sha256": "5c98701714c4c473bcd097e376124a4c075881836fe92a5fc4615613c09edabf"
+    },
+    {
+      "id": "finance-bill-2026-memorandum",
+      "title": "Memorandum to the Finance Bill, 2026",
+      "covers": "FY 2025-26 and tax year 2026-27",
+      "date": "2026-02-01",
+      "url": "https://www.indiabudget.gov.in/doc/memo.pdf",
+      "settles": "Why the return dates, the s.234-I fee and the buyback rule changed",
+      "sha256": "78f81425565e23b16424b113d6a91e13292d912a8d55b75c5387f195159f3416"
+    },
+    {
+      "id": "foreign-assets-scheme-extension",
+      "title": "Notification 169/2026: Foreign Assets of Small Taxpayers Disclosure Scheme, 2026",
+      "covers": "Past years with undisclosed foreign assets",
+      "date": "2026-12-30",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification%20No.%20169.pdf",
+      "settles": "The scheme's last date, moved from 31 December 2026 to 31 January 2027. No tool here covers the scheme",
+      "sha256": "1f953812c94d57fb1e7f87c6ad9bfaa9a345404e8bb7989f2f8cd9bd24d991c7"
+    }
+  ]
+}

@@ -69,10 +69,35 @@ describe("recommendItrForm", () => {
     expect(r.ruledOut.some((h) => h.rule.includes("Schedule FA"))).toBe(true);
   });
 
-  it("income above 50L bumps to ITR-2", () => {
-    const r = recommendItrForm({ ...base, totalIncome: 5000001 }, pack);
-    expect(r.recommended).toBe("ITR-2");
+  it("income above 50L bumps to ITR-2, once s.288A has rounded it", () => {
+    const form = (totalIncome: number) =>
+      recommendItrForm({ ...base, totalIncome }, pack).recommended;
+    expect(form(5000000)).toBe("ITR-1");
+    expect(form(5000004)).toBe("ITR-1");
+    expect(form(5000005)).toBe("ITR-2");
   });
+
+  // CBDT rules 117 (ITR-1) and 267 (ITR-4), AY 2026-27.
+  it.each([
+    ["ITR-1", "ITR-2", {}],
+    ["ITR-4", "ITR-3", { hasBusinessIncome: true, presumptive: true }],
+  ] as const)(
+    "the 50L limit of %s leaves the 112A gain out",
+    (simple, other, extra) => {
+      const form = (totalIncome: number, ltcg112A: number) =>
+        recommendItrForm({ ...base, ...extra, totalIncome, ltcg112A }, pack);
+      expect(form(5050000, 100000).recommended).toBe(simple);
+      expect(form(5100000, 100000).recommended).toBe(simple);
+      const over = form(5100010, 100000);
+      expect(over.recommended).toBe(other);
+      expect(over.ruledOut).toContainEqual(
+        expect.objectContaining({
+          form: simple,
+          rule: expect.stringContaining("without the 112A gain"),
+        }),
+      );
+    },
+  );
 
   it("NRI cannot file ITR-1", () => {
     const r = recommendItrForm({ ...base, residency: "nri" }, pack);
