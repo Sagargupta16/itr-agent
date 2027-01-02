@@ -93,6 +93,40 @@ describe("computeTax new regime", () => {
     expect(r.taxableNormalIncome).toBe(1000007);
   });
 
+  // s.288A (s.516 of the 2025 Act): the rounded amount "shall be deemed to be
+  // the total income", so the limits test it even when gains are the only
+  // income and no normal income absorbs the rounding. Hand-worked; no published
+  // example sits this close to a limit.
+  it.each([
+    // Old regime, s.111A gains only, less the 2,50,000 exemption, at 20%:
+    // 2,50,001 -> 50,000.20 - 12,500 rebate = 37,500.20, + 4% = 39,000.21.
+    [500001, 500000, 12500, 39000],
+    // 2,50,004 -> 50,000.80 - 12,500 = 37,500.80, + 4% = 39,000.83.
+    [500004, 500000, 12500, 39000],
+    // Rounds up to 5,00,010, past the limit: no rebate.
+    // 2,50,010 -> 50,002, + 4% = 52,002.08.
+    [500005, 500010, 0, 52000],
+  ])(
+    "s.87A: gains of %i are a total income of %i, rebate %i, tax %i",
+    (stcg111A, totalIncome, rebate87A, totalTax) => {
+      const r = computeTax({ ...base, regime: "old", stcg111A }, pack);
+      expect(r).toMatchObject({ totalIncome, rebate87A, totalTax });
+    },
+  );
+
+  it.each([
+    [5000004, 5000000, 0, 0],
+    // Tax is 9,50,002 here and 9,50,000 at 50 lakh. Relief holds tax plus
+    // surcharge to the Rs 10 of income above it, which leaves 8.
+    [5000005, 5000010, 10, 8],
+  ])(
+    "surcharge: gains of %i are a total income of %i, %i%%, Rs %i",
+    (stcg111A, totalIncome, surchargeRatePct, surcharge) => {
+      const r = computeTax({ ...base, regime: "old", stcg111A }, pack);
+      expect(r).toMatchObject({ totalIncome, surchargeRatePct, surcharge });
+    },
+  );
+
   it("87A rebate never offsets capital gains tax", () => {
     // 8L normal + 3L LTCG = 11L total income, inside the 12L threshold:
     // the slab tax is rebated, the 112A tax is untouched (second proviso).

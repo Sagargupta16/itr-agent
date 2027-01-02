@@ -30,13 +30,6 @@ const tens = fc
 const near = (a: number, b: number, off: number) =>
   expect(Math.abs(a - b)).toBeLessThanOrEqual(off);
 
-/** KNOWN GAP, pinned by the `it.fails` tests at the end. With next to no
- * normal income, s.288A can round the total to just below the gains. The
- * engine then reports the rounded total but tests the s.87A and surcharge
- * limits on the unrounded one. The rules below leave only that case out. */
-const roundedBelowGains = (r: TaxBreakdown, input: TaxInput) =>
-  r.totalIncome < input.stcg111A + input.ltcg112A;
-
 describe.each(packs)("tax rules for any income, FY $fy", (pack) => {
   const compute = (input: TaxInput) =>
     steady((i: TaxInput) => computeTax(i, pack), input);
@@ -72,11 +65,18 @@ describe.each(packs)("tax rules for any income, FY $fy", (pack) => {
     fc.assert(
       fc.property(taxInput, (input) => {
         const r = compute(input);
-        fc.pre(!roundedBelowGains(r, input));
-        expect(r.totalIncome % pack.rounding.income288A).toBe(0);
-        expect(r.taxableNormalIncome + input.stcg111A + input.ltcg112A).toBe(
-          r.totalIncome,
-        );
+        const step = pack.rounding.income288A;
+        expect(r.totalIncome % step).toBe(0);
+        const over =
+          r.taxableNormalIncome +
+          input.stcg111A +
+          input.ltcg112A -
+          r.totalIncome;
+        // Normal income absorbs the rounding. Gains are reported as given, so
+        // with no normal income the rupees rounded away stay in them.
+        if (r.taxableNormalIncome > 0) expect(over).toBe(0);
+        expect(over).toBeGreaterThanOrEqual(0);
+        expect(over).toBeLessThan(step / 2);
       }),
     ));
 
@@ -101,7 +101,6 @@ describe.each(packs)("tax rules for any income, FY $fy", (pack) => {
         const r = compute(input);
         const { rebate87A } = rules(input);
         fc.pre(r.totalIncome <= rebate87A.incomeThreshold);
-        fc.pre(!roundedBelowGains(r, input));
         const stcgTax = rebate87A.allowAgainst111A
           ? r.taxableStcg111A * pack.capitalGains.stcg111A
           : 0;
@@ -112,21 +111,26 @@ describe.each(packs)("tax rules for any income, FY $fy", (pack) => {
       }),
     ));
 
-  /** The same person before and after `more` income under one head, or a skip
-   * where either side is the known gap. Employer NPS is left out: its
-   * s.80CCD(2) cap is a share of salary, so there more salary rightly brings
-   * a larger deduction. */
+  it("no surcharge unless total income passes the first limit", () =>
+    fc.assert(
+      fc.property(taxInput, (input) => {
+        const r = compute(input);
+        const first = pack.surcharge.slabs[0]?.above ?? 0;
+        if (r.totalIncome <= first) {
+          expect([r.surcharge, r.surchargeRatePct]).toEqual([0, 0]);
+        } else {
+          expect(r.surchargeRatePct).toBeGreaterThan(0);
+        }
+      }),
+    ));
+
+  /** The same person before and after `more` income under one head. Employer
+   * NPS is left out: its s.80CCD(2) cap is a share of salary, so there more
+   * salary rightly brings a larger deduction. */
   const raise = (given: TaxInput, head: (typeof HEADS)[number], more: number) =>
-    [0, more].map((extra) => {
-      const input = {
-        ...given,
-        employerNps80CCD2: 0,
-        [head]: given[head] + extra,
-      };
-      const r = compute(input);
-      fc.pre(!roundedBelowGains(r, input));
-      return r;
-    }) as [TaxBreakdown, TaxBreakdown];
+    [0, more].map((extra) =>
+      compute({ ...given, employerNps80CCD2: 0, [head]: given[head] + extra }),
+    ) as [TaxBreakdown, TaxBreakdown];
 
   it("more income of any kind never means less tax", () =>
     fc.assert(
@@ -213,30 +217,4 @@ describe.each(packs)("tax rules for any income, FY $fy", (pack) => {
         if (input.regime === "new") expect(r.housePropertyLossSetOff).toBe(0);
       }),
     ));
-
-  describe("known gap: total income rounded to below the gains", () => {
-    const gainsOnly = (stcg111A: number): TaxInput => ({
-      regime: "old",
-      salaryIncome: 0,
-      otherIncome: 0,
-      stcg111A,
-      ltcg112A: 0,
-      deductions: 0,
-      ageBand: "below60",
-    });
-
-    // `it.fails` passes while the rule is broken and goes red once it holds.
-    // Then delete this block and `roundedBelowGains`.
-    it.fails("s.87A: one rupee that s.288A rounds away keeps the rebate", () => {
-      const limit = pack.oldRegime.rebate87A.incomeThreshold;
-      const r = compute(gainsOnly(limit + 1));
-      expect(r.rebate87A > 0).toBe(r.totalIncome <= limit);
-    });
-
-    it.fails("one rupee that s.288A rounds away brings no surcharge", () => {
-      const limit = pack.surcharge.slabs[0]?.above ?? 0;
-      const r = compute(gainsOnly(limit + 1));
-      expect(r.surcharge > 0).toBe(r.totalIncome > limit);
-    });
-  });
 });
